@@ -1,0 +1,37 @@
+@media (max-width: 700px) {
+  .main-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    order: 2;
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    padding: 8px;
+  }
+
+  .nav-item {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 70px;
+    gap: 4px;
+    padding: 9px 5px;
+    font-size: 10px;
+  }
+
+  .workspace {
+    order: 1;
+    padding: 14px;
+  }
+
+  .topbar {
+    padding: 0 10px;
+  }
+
+  .bottom-bar {
+    font-size: 10px;
+  }
+}

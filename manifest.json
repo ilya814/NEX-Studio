@@ -1,1 +1,11 @@
-
+{
+  "name": "NEX Studio",
+  "short_name": "NEX Studio",
+  "description": "Design your own technology",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090910",
+  "theme_color": "#090910",
+  "orientation": "any",
+  "icons": []
+}

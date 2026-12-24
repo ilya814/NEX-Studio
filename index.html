@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#090910">
+  <meta name="description"
+        content="NEX Studio - Design your own technology">
+
+  <title>NEX Studio</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">N</div>
+        <div>
+          <strong>NEX STUDIO</strong>
+          <small>Design your technology</small>
+        </div>
+      </div>
+
+      <button id="saveStatus" class="save-status">
+        Saving system ready
+      </button>
+    </header>
+
+    <main class="main-layout">
+
+      <nav class="sidebar" id="navigation">
+        <button data-page="home" class="nav-item active">
+          <span>⌂</span> Home
+        </button>
+
+        <button data-page="electronics" class="nav-item">
+          <span>⌘</span> Electronics
+        </button>
+
+        <button data-page="pcb" class="nav-item">
+          <span>▦</span> PCB Designer
+        </button>
+
+        <button data-page="case" class="nav-item">
+          <span>▢</span> Case Designer
+        </button>
+
+        <button data-page="display" class="nav-item">
+          <span>▣</span> Display
+        </button>
+
+        <button data-page="assembly" class="nav-item">
+          <span>◈</span> Assembly
+        </button>
+
+        <button data-page="accessories" class="nav-item">
+          <span>◇</span> Accessories
+        </button>
+
+        <button data-page="projects" class="nav-item">
+          <span>▤</span> Projects
+        </button>
+      </nav>
+
+      <section id="workspace" class="workspace">
+      </section>
+
+    </main>
+
+    <footer class="bottom-bar">
+      <span>NEX STUDIO V1</span>
+      <span id="projectIndicator">No project open</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

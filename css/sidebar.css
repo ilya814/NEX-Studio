@@ -1,1 +1,36 @@
+.sidebar {
+  width: 190px;
+  flex-shrink: 0;
+  padding: 12px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--muted);
+  background: transparent;
+  text-align: left;
+}
+
+.nav-item span {
+  width: 20px;
+  text-align: center;
+}
+
+.nav-item.active {
+  background: #281c40;
+  color: var(--purple-light);
+}
+
+.nav-item:hover {
+  background: var(--surface-light);
+}

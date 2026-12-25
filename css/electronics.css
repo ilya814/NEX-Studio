@@ -21,3 +21,13 @@
 .nex-battery-check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:11px;color:#d4deea}
 .nex-battery-check input{width:auto}
 #battery-validation{font-size:11px;line-height:1.55;color:#c4cadd;margin-top:8px}
+
+
+/* NEX Phone pack protection and removable connector designer */
+.nex-battery-protection{border-top:1px solid #536b83;margin-top:16px;padding-top:12px}
+.nex-battery-protection h4{font-size:12px;color:#d9ecff;margin:8px 0}
+.nex-battery-protection .inspector-grid{margin:10px 0}
+.nex-battery-protection input{width:100%;min-width:0;box-sizing:border-box}
+.nex-battery-protection .nex-battery-check{display:flex;align-items:center;gap:8px}
+.nex-battery-protection .nex-battery-check input{width:auto}
+#bp-validation{font-size:11px;line-height:1.55;color:#c4cadd;margin-top:8px}

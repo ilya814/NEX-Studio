@@ -1,0 +1,6 @@
+export const DEFAULT_MAINBOARD = Object.freeze({name:"NEX Mainboard",revision:"A1",width:68,height:145,layers:8,substrate:"FR-4",thickness:1.0,logicVoltage:1.8,inputVoltage:5,ground:"GND",manufacturer:"NEX Hardware",notes:"Eerste NEX-referentieontwerp"});
+export function createMainboard(overrides={}){return {...DEFAULT_MAINBOARD,...overrides,updatedAt:Date.now()};}
+export function normalizeMainboard(board={}){const value=createMainboard(board);value.width=clamp(value.width,20,300);value.height=clamp(value.height,20,400);value.layers=clamp(Math.round(value.layers),2,16);value.thickness=clamp(value.thickness,.4,3.2);value.logicVoltage=clamp(value.logicVoltage,.5,5.5);value.inputVoltage=clamp(value.inputVoltage,1,24);return value;}
+export function clamp(value,min,max){const n=Number(value);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):min;}
+export function boardFootprint(component){return {id:component.id,ref:component.reference||component.name,x:component.x,y:component.y,width:component.w,height:component.h,rotation:component.rotation||0,layer:component.layer||"Chips"};}
+export function summarizeBoard(board,components,connections){return {name:board.name,revision:board.revision,dimensionsMm:board.width+" × "+board.height,layers:board.layers,components:components.length,connections:connections.length,updatedAt:board.updatedAt};}

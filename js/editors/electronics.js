@@ -11,7 +11,6 @@ import { saveMainboard, readMainboard } from "../mainboard/mainboard-storage.js"
 import { exportMainboard } from "../mainboard/mainboard-export.js";
 import { addPinDefinition, normalizePinDefinitions, validatePinDefinitions, PIN_ELECTRICAL_TYPES } from "../mainboard/mainboard-pin-manager.js";
 import { createSchematicNet, buildSchematicDocument, validateSchematic, exportSchematic } from "../mainboard/mainboard-schematic.js";
-import { createCM5PinDefinitions } from "../mainboard/mainboard-platforms.js";
 
 const BOARD = { width: 900, height: 620 };
 const LAYERS = ["PCB", "Chips", "Connectors", "Mechanisch"];
@@ -160,7 +159,6 @@ export function render(container) {
     const item = { ...part, id: crypto.randomUUID(), type: part.id, x: 70 + (items.length * 31) % 650, y: 65 + (items.length * 37) % 450, rotation: 0, layer, locked: false };
     if (snap) { item.x = Math.round(item.x / 8) * 8; item.y = Math.round(item.y / 8) * 8; }
     items.push(item);
-    if (part.hardwareProfile === "raspberry-pi-cm5") pinDefinitions[item.id] = createCM5PinDefinitions();
     selected = item.id; draw(); save();
     el("electronics-status").textContent = part.name + " toegevoegd aan laag " + layer + ".";
   }

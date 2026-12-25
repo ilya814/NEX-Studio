@@ -1,5 +1,4 @@
 import { MODULE as MAINBOARD } from "../electronics/mainboard.js";
-import { CM5_PLATFORM } from "../mainboard/mainboard-platforms.js";
 import { MODULE as CORE } from "../electronics/core.js";
 import { MODULE as POWER } from "../electronics/power.js";
 import { MODULE as VISION } from "../electronics/vision.js";
@@ -11,7 +10,6 @@ import { MODULE as COOLING } from "../electronics/cooling.js";
 import { MODULE as EXPANSION } from "../electronics/expansion.js";
 
 export const COMPONENTS = [
- {id:"cm5-module",name:"Raspberry Pi Compute Module 5",group:"Compute Modules",w:110,h:80,color:"#a34c67",description:"Echte compute-module: BCM2712, tot 16 GB RAM, 200 connectorpinnen. Fabrikantpinout geladen.",pins:200,voltage:"5 V input",physicalWidthMm:CM5_PLATFORM.widthMm,physicalHeightMm:CM5_PLATFORM.heightMm,hardwareProfile:CM5_PLATFORM.id},
  {id:'soc',name:'Processor / SoC',group:'Rekenkracht',w:86,h:70,color:'#344a70',description:'Centrale chip voor CPU, GPU, ISP en modem.',pins:180,voltage:'0.7–1.1 V'},
  {id:'ram',name:'LPDDR-geheugen',group:'Geheugen',w:72,h:38,color:'#276b52',description:'Werkgeheugen voor actieve apps en processen.',pins:96,voltage:'0.5 V'},
  {id:'storage',name:'UFS-opslag',group:'Geheugen',w:68,h:42,color:'#344b75',description:'Niet-vluchtige opslag voor besturingssysteem en bestanden.',pins:64,voltage:'1.2 V'},

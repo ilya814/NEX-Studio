@@ -12,6 +12,7 @@ import { exportMainboard } from "../mainboard/mainboard-export.js";
 import { addPinDefinition, normalizePinDefinitions, validatePinDefinitions, PIN_ELECTRICAL_TYPES } from "../mainboard/mainboard-pin-manager.js";
 import { createSchematicNet, buildSchematicDocument, validateSchematic, exportSchematic } from "../mainboard/mainboard-schematic.js";
 import { createNexSocArchitecture, validateNexSocArchitecture } from "../soc/nex-soc-architecture.js";
+import { createBatteryDesign, calculateBatteryDesign, validateBatteryDesign } from "../phone/battery-design.js";
 
 const BOARD = { width: 900, height: 620 };
 const LAYERS = ["PCB", "Chips", "Connectors", "Mechanisch"];
@@ -24,6 +25,7 @@ export function render(container) {
   let pinDefinitions = normalizePinDefinitions(currentProject()?.data?.mainboardPinDefinitions || {});
   let schematicNets = [...(currentProject()?.data?.mainboardSchematicNets || [])];
   let nexSocArchitecture = createNexSocArchitecture(currentProject()?.data?.nexSocArchitecture || {});
+  let batteryDesign = createBatteryDesign(currentProject()?.data?.batteryDesign || {});
   let selected = null, drag = null, category = "Alles", query = "";
   let layerFilter = "Alles", activeLayer = "Chips", wireMode = false, wireStart = null;
   let snap = true, showPins = true;
@@ -137,13 +139,33 @@ export function render(container) {
             <button class="tool-button primary" id="mb-schematic-export">Exporteer schema JSON</button>
             <p id="mb-schematic-status" aria-live="polite">Nog geen schema-controle uitgevoerd.</p>
           </div>
+          <section class="nex-battery-designer" id="nex-battery-designer">
+            <h3>NEX Phone — Battery & Power Designer</h3>
+            <p class="mb-note">Rekenmodel voor de voorlopige batterijconfiguratie. Waarden zijn ontwerpinputs, geen goedgekeurde cel- of laadlimieten.</p>
+            <div class="inspector-grid">
+              <div><label>Cellen in serie (S)</label><input id="bat-series" type="number" min="1" max="6" step="1"></div>
+              <div><label>Parallelgroepen (P)</label><input id="bat-parallel" type="number" min="1" max="8" step="1"></div>
+              <div><label>Capaciteit per cel (mAh)</label><input id="bat-capacity" type="number" min="1" step="1"></div>
+              <div><label>Nominale celspanning (V)</label><input id="bat-cell-voltage" type="number" min="0.1" max="5" step="0.01"></div>
+              <div><label>USB-C input (W)</label><input id="bat-usb-watts" type="number" min="1" max="240" step="1"></div>
+              <div><label>Vermogenaandeel naar laden (%)</label><input id="bat-charge-share" type="number" min="0" max="100" step="1"></div>
+              <div><label>Conversierendement (%)</label><input id="bat-efficiency" type="number" min="1" max="100" step="1"></div>
+              <div><label>Max. laad-C-rate uit datasheet</label><input id="bat-max-c" type="number" min="0.01" step="0.01" placeholder="Nog niet bekend"></div>
+            </div>
+            <div class="nex-battery-results" id="battery-results"></div>
+            <label class="nex-battery-check"><input id="bat-removable" type="checkbox"> Vervangbare batterij, zonder moederbord te demonteren</label>
+            <label class="nex-battery-check"><input id="bat-poweroff" type="checkbox"> Telefoon moet uitgeschakeld zijn vóór verwijderen</label>
+            <button class="tool-button primary" id="battery-save">Batterijontwerp opslaan</button>
+            <button class="tool-button" id="battery-validate">Controleer batterijontwerp</button>
+            <div id="battery-validation" aria-live="polite">Nog niet gecontroleerd.</div>
+          </section>
         </div></div>
       </aside>
     </div>`);
 
   const board = container.querySelector("#board"), catalog = container.querySelector("#catalog");
   const el = id => container.querySelector("#" + id);
-  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets, nexSocArchitecture });
+  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets, nexSocArchitecture, batteryDesign });
   function syncMainboardFields() {
     for (const [id,key] of [["mb-name","name"],["mb-width","width"],["mb-height","height"],["mb-layers","layers"],["mb-thickness","thickness"],["mb-substrate","substrate"],["mb-logic","logicVoltage"],["mb-input","inputVoltage"]]) el(id).value = mainboardConfig[key];
   }
@@ -388,6 +410,37 @@ export function render(container) {
     el("electronics-status").textContent = "Circuitcontrole voltooid. Dit is een ontwerpcontrole, geen elektrische simulatie.";
   });
 
+  const batteryFields = [["bat-series","seriesCells"],["bat-parallel","parallelCells"],["bat-capacity","cellCapacityMah"],["bat-cell-voltage","cellNominalVoltage"],["bat-usb-watts","usbInputWatts"],["bat-charge-share","chargePowerSharePercent"],["bat-efficiency","conversionEfficiencyPercent"],["bat-max-c","maxCellChargeRateC"]];
+  function syncBatteryFields() {
+    for (const [id,key] of batteryFields) el(id).value = batteryDesign[key] ?? "";
+    el("bat-removable").checked = batteryDesign.removable;
+    el("bat-poweroff").checked = batteryDesign.requirePowerOffForRemoval;
+    renderBatteryResults();
+  }
+  function readBatteryFields() {
+    const next = {};
+    for (const [id,key] of batteryFields) next[key] = el(id).value === "" ? null : Number(el(id).value);
+    next.removable = el("bat-removable").checked;
+    next.requirePowerOffForRemoval = el("bat-poweroff").checked;
+    batteryDesign = createBatteryDesign({ ...batteryDesign, ...next });
+  }
+  function renderBatteryResults() {
+    const result = calculateBatteryDesign(batteryDesign);
+    const fmt = value => Number.isFinite(value) ? value.toFixed(2) : "—";
+    el("battery-results").innerHTML = [
+      ["Packspanning nominaal",fmt(result.packVoltage)+" V"],
+      ["Packcapaciteit",Math.round(result.packCapacityMah)+" mAh"],
+      ["Energie-inhoud",fmt(result.energyWh)+" Wh"],
+      ["Beschikbaar laadvermogen (model)",fmt(result.allocatedChargePowerW)+" W"],
+      ["Berekende pack-laadstroom",fmt(result.packChargeCurrentA)+" A"],
+      ["Berekende cel-C-rate",fmt(result.cellRateC)+" C"]
+    ].map(([label,value])=>"<div><small>"+esc(label)+"</small><b>"+esc(value)+"</b></div>").join("");
+  }
+  el("battery-save").addEventListener("click",()=>{readBatteryFields();save();renderBatteryResults();el("battery-validation").textContent="Batterijontwerp opgeslagen in dit NEX Studio-project.";});
+  el("battery-validate").addEventListener("click",()=>{readBatteryFields();const issues=validateBatteryDesign(batteryDesign);save();el("battery-validation").innerHTML=issues.length?"<ul>"+issues.map(issue=>"<li class=\"mb-"+issue.level+"\">"+esc(issue.message)+"</li>").join("")+"</ul>":"Basiscontrole geslaagd. Datasheet- en hardwarevalidatie blijven vereist.";el("battery-validation").className=issues.some(issue=>issue.level==="error")?"mb-invalid":"mb-valid";renderBatteryResults();});
+  for (const [id] of batteryFields) el(id).addEventListener("input",()=>{readBatteryFields();renderBatteryResults();});
+  el("bat-removable").addEventListener("change",readBatteryFields);
+  el("bat-poweroff").addEventListener("change",readBatteryFields);
   function renderNexSocArchitecture() {
     const reg = nexSocArchitecture.registerFile;
     el("nex-soc-summary").innerHTML = [
@@ -437,6 +490,7 @@ export function render(container) {
     el("nex-soc-status").textContent = issues.length ? issues.join(" ") : "Basiscontrole geslaagd. De formele opcode-, register- en timing-specificaties moeten nog worden uitgewerkt.";
     el("nex-soc-status").className = issues.length ? "mb-invalid" : "mb-valid";
   });
+  syncBatteryFields();
   renderNexSocArchitecture();
   syncMainboardFields(); refreshBusTools(); refreshPinManager(); drawCatalog(); draw(); save();
 }

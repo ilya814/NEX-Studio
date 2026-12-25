@@ -1,0 +1,3 @@
+export function makeConnection(from,to){return {id:crypto.randomUUID(),from,to,color:"#58b8ff",width:2};}
+export function validateConnections(items,connections){const ids=new Set(items.map(x=>x.id));return connections.map(c=>({...c,valid:ids.has(c.from)&&ids.has(c.to)}));}
+export function getConnectionIssues(items,connections){const ids=new Set(items.map(x=>x.id));return connections.filter(c=>!ids.has(c.from)||!ids.has(c.to)).length;}

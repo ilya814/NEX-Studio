@@ -1,9 +1,18 @@
 # NEX Studio
 
-Een browsergebaseerde ontwerpstudio voor een eigen smartphone. Geen account nodig.
+Een browsergebaseerde studio om een eigen smartphoneconcept en een eigen OS-interface te ontwerpen. Geen account nodig.
 
 ## Starten
 Publiceer de inhoud van deze map via GitHub Pages. De app gebruikt JavaScript-modules en IndexedDB; open hem bij voorkeur via GitHub Pages of een lokale webserver.
+
+## OS Studio
+- Eigen OS-projectinstellingen: apparaatnaam, OS-naam en versienummer.
+- Live startscherm-preview met aanpasbare achtergrond- en accentkleur.
+- Kies een donker of licht thema en een app-indeling.
+- Beheer de apps die op het startscherm worden getoond.
+- OS-ontwerp wordt samen met het actieve project lokaal opgeslagen en kan via JSON worden geëxporteerd.
+
+Let op: OS Studio is momenteel een interface- en configuratieontwerper. Het bouwt nog geen installeerbare firmware, kernel of flashbaar OS-image.
 
 ## Functies in deze basisversie
 - Telefoonspecificaties beheren (processor, RAM, opslag, batterij, camera, materiaal en IP-doel).

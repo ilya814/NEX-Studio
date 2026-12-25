@@ -6,7 +6,7 @@ const defaultProject = () => ({
   id: crypto.randomUUID(),
   name: "Mijn NEX One",
   updatedAt: Date.now(),
-  data: { electronics: [], pcb: { pads: [], traces: [] }, case: {}, display: {}, assembly: [], accessories: [] }
+  data: { specs: {}, electronics: [], pcb: { pads: [], traces: [], layers: ["Top copper", "Bottom copper"] }, case: {}, display: {}, assembly: [], accessories: [] }
 });
 
 let project = await loadProject() || defaultProject();

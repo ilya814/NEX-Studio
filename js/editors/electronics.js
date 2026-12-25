@@ -11,6 +11,7 @@ import { saveMainboard, readMainboard } from "../mainboard/mainboard-storage.js"
 import { exportMainboard } from "../mainboard/mainboard-export.js";
 import { addPinDefinition, normalizePinDefinitions, validatePinDefinitions, PIN_ELECTRICAL_TYPES } from "../mainboard/mainboard-pin-manager.js";
 import { createSchematicNet, buildSchematicDocument, validateSchematic, exportSchematic } from "../mainboard/mainboard-schematic.js";
+import { createNexSocArchitecture, validateNexSocArchitecture } from "../soc/nex-soc-architecture.js";
 
 const BOARD = { width: 900, height: 620 };
 const LAYERS = ["PCB", "Chips", "Connectors", "Mechanisch"];
@@ -22,6 +23,7 @@ export function render(container) {
   let buses = [...(currentProject()?.data?.mainboardBuses || [])];
   let pinDefinitions = normalizePinDefinitions(currentProject()?.data?.mainboardPinDefinitions || {});
   let schematicNets = [...(currentProject()?.data?.mainboardSchematicNets || [])];
+  let nexSocArchitecture = createNexSocArchitecture(currentProject()?.data?.nexSocArchitecture || {});
   let selected = null, drag = null, category = "Alles", query = "";
   let layerFilter = "Alles", activeLayer = "Chips", wireMode = false, wireStart = null;
   let snap = true, showPins = true;
@@ -73,6 +75,19 @@ export function render(container) {
         <button class="tool-button" id="lock-part">Vergrendelen</button>
         <div class="circuit-check"><h3>Verbindingen</h3><p id="connection-count">0 verbindingen</p><label>Nieuw verbindingstype</label><select id="wire-kind"><option>Signal</option><option>Power</option><option>Data</option><option>Ground</option></select><button class="tool-button" id="check-circuit">Controleer circuit</button><p id="circuit-result" aria-live="polite">Nog niet gecontroleerd</p></div>
         <div class="mainboard-engineering">
+          <section class="nex-soc-panel" id="nex-soc-architecture">
+            <h3>NEX-SoC — eigen processorarchitectuur</h3>
+            <p class="mb-note">NEX-64 is onze eigen architectuur in ontwerpfase. Dit is een architectuurspecificatie, nog geen werkende chip of elektrische simulatie.</p>
+            <div class="nex-soc-summary" id="nex-soc-summary"></div>
+            <h4>Registerbestand</h4>
+            <div id="nex-soc-registers" class="nex-soc-registers"></div>
+            <h4>Instructiegroepen</h4>
+            <div id="nex-soc-instructions" class="nex-soc-instructions"></div>
+            <p class="mb-note" id="nex-soc-notes"></p>
+            <button class="tool-button" id="nex-soc-save">NEX-64 ontwerp opslaan</button>
+            <button class="tool-button" id="nex-soc-validate">Controleer architectuur</button>
+            <p id="nex-soc-status" aria-live="polite">Conceptarchitectuur geladen.</p>
+          </section>
           <h3>NEX Mainboard configuratie</h3>
           <label>Moederbordnaam</label><input id="mb-name" maxlength="60">
           <div class="inspector-grid"><div><label>Breedte (mm)</label><input id="mb-width" type="number" min="20" max="300" step="0.1"></div><div><label>Hoogte (mm)</label><input id="mb-height" type="number" min="20" max="400" step="0.1"></div><div><label>PCB-lagen</label><input id="mb-layers" type="number" min="2" max="16" step="2"></div><div><label>Dikte (mm)</label><input id="mb-thickness" type="number" min="0.4" max="3.2" step="0.1"></div></div>
@@ -119,7 +134,7 @@ export function render(container) {
 
   const board = container.querySelector("#board"), catalog = container.querySelector("#catalog");
   const el = id => container.querySelector("#" + id);
-  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets });
+  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets, nexSocArchitecture });
   function syncMainboardFields() {
     for (const [id,key] of [["mb-name","name"],["mb-width","width"],["mb-height","height"],["mb-layers","layers"],["mb-thickness","thickness"],["mb-substrate","substrate"],["mb-logic","logicVoltage"],["mb-input","inputVoltage"]]) el(id).value = mainboardConfig[key];
   }
@@ -364,5 +379,36 @@ export function render(container) {
     el("electronics-status").textContent = "Circuitcontrole voltooid. Dit is een ontwerpcontrole, geen elektrische simulatie.";
   });
 
+  function renderNexSocArchitecture() {
+    const reg = nexSocArchitecture.registerFile;
+    el("nex-soc-summary").innerHTML = [
+      ["Architectuur", nexSocArchitecture.architecture],
+      ["Databreedte", nexSocArchitecture.wordSize + "-bit"],
+      ["Adresbreedte", nexSocArchitecture.addressSize + "-bit"],
+      ["Instructiewoord", nexSocArchitecture.instructionSize + "-bit (voorlopig)"],
+      ["Uitvoering", nexSocArchitecture.executionModel],
+      ["Geheugenmodel", nexSocArchitecture.memoryModel],
+      ["Bytevolgorde", nexSocArchitecture.byteOrder]
+    ].map(([label,value]) => "<div><small>"+esc(label)+"</small><b>"+esc(value)+"</b></div>").join("");
+    el("nex-soc-registers").innerHTML = [
+      ["Algemene registers", reg.generalPurpose + " × " + reg.registerWidth + "-bit"],
+      ["Nulregister", reg.zeroRegister],
+      ["Stack pointer", reg.stackPointer],
+      ["Program counter", reg.programCounter],
+      ["Statusregister", reg.statusRegister],
+      ["Privilegeniveaus", nexSocArchitecture.privilegeLevels.join(" · ")]
+    ].map(([label,value]) => "<div><small>"+esc(label)+"</small><b>"+esc(value)+"</b></div>").join("");
+    el("nex-soc-instructions").innerHTML = nexSocArchitecture.instructionGroups.map(group =>
+      "<div><b>"+esc(group.name)+"</b><small>"+esc(group.examples)+"</small></div>"
+    ).join("");
+    el("nex-soc-notes").textContent = nexSocArchitecture.notes.join(" ");
+  }
+  el("nex-soc-save").addEventListener("click", () => { save(); el("nex-soc-status").textContent = "NEX-64 architectuur opgeslagen in dit project."; });
+  el("nex-soc-validate").addEventListener("click", () => {
+    const issues = validateNexSocArchitecture(nexSocArchitecture);
+    el("nex-soc-status").textContent = issues.length ? issues.join(" ") : "Basiscontrole geslaagd. De formele opcode-, register- en timing-specificaties moeten nog worden uitgewerkt.";
+    el("nex-soc-status").className = issues.length ? "mb-invalid" : "mb-valid";
+  });
+  renderNexSocArchitecture();
   syncMainboardFields(); refreshBusTools(); refreshPinManager(); drawCatalog(); draw(); save();
 }

@@ -28,6 +28,7 @@ export function createBatteryProtection(input = {}) {
   for (const key of ["overVoltagePerCell","underVoltagePerCell","overCurrentLimitA","connectorContinuousCurrentA","connectorContactCount","chargeTempMinC","chargeTempMaxC","dischargeTempMinC","dischargeTempMaxC"]) {
     value[key] = value[key] === "" || value[key] == null ? null : Number(value[key]);
   }
+  for (const key of ["protectorPartNumber","cellMonitor","connectorPartNumber","fuelGaugePartNumber","packIdentification"]) value[key] = String(value[key] ?? "");
   value.temperatureSensorCount = Number(value.temperatureSensorCount);
   for (const key of ["shortCircuitProtection","keyedConnector","recessedContacts","reverseInsertionProtection","replaceableWithoutBoardRemoval","hotSwap"]) value[key] = Boolean(value[key]);
   return value;

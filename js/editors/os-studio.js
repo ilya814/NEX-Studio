@@ -4,7 +4,7 @@ const ICONS={app:"M4 4h16v16H4z",phone:"M7 2h10v20H7z M10 18h4",settings:"M12 8a
 const names=Object.keys(ICONS),uid=()=>crypto.randomUUID(),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICONS[n]||ICONS.app)+'"/></svg>';
 const starter=()=>[{id:uid(),type:"text",name:"Klok",text:"09:41",x:50,y:18,w:80,h:10,size:34,color:"#fff",bg:"transparent",radius:0}];
-const defaults={osName:"NEX OS",deviceName:"NEX One",wallpaper:"#202033",accent:"#8b5cf6",textColor:"#fff",font:"Arial",homeTitle:"",lockTitle:"Welkom",lockSubtitle:"Veeg omhoog om te ontgrendelen",statusBar:true,dock:true,apps:[],elements:[],lockElements:[],photos:[],quick:{wifi:true,bluetooth:true,airplane:false,torch:false}};
+const defaults={osName:"NEX OS",deviceName:"NEX One",wallpaper:"#202033",wallpaperImage:"",accent:"#8b5cf6",textColor:"#fff",font:"Arial",homeTitle:"",lockTitle:"Welkom",lockSubtitle:"Veeg omhoog om te ontgrendelen",statusBar:true,dock:true,apps:[],elements:[],lockElements:[],photos:[],quick:{wifi:true,bluetooth:true,airplane:false,torch:false}};
 export function render(container){
  const saved=currentProject()?.data?.osConfig||{},data={...defaults,...saved,apps:Array.isArray(saved.apps)?saved.apps:[],elements:Array.isArray(saved.elements)?saved.elements:[],lockElements:Array.isArray(saved.lockElements)?saved.lockElements:[],photos:Array.isArray(saved.photos)?saved.photos:[],quick:{...defaults.quick,...saved.quick}};
  if(!data.apps.length)data.apps=[{id:uid(),name:"Instellingen",icon:"settings",color:"#8b5cf6",visible:true,elements:[]} ,{id:uid(),name:"Foto's",icon:"photos",color:"#ec4899",visible:true,elements:[]}];
@@ -14,7 +14,7 @@ export function render(container){
  <section class="nexos">
   <header class="nexos-head"><div><b>NEX OS STUDIO</b><small>DEVICE DESIGNER</small></div><div><button id="nex-test">▶ Test</button><button id="nex-save" class="nex-primary">Opslaan</button></div></header>
   <div class="nexos-layout">
-   <aside class="nexos-tools"><div class="nex-section-title">SCHERM</div><button data-screen="home" class="nex-nav active">Startscherm</button><button data-screen="lock" class="nex-nav">Vergrendelscherm</button><div class="nex-section-title">APPS</div><div id="nex-apps"></div><button id="nex-add-app" class="nex-add">＋ Nieuwe app</button><div class="nex-section-title">PLAATSEN</div><button id="nex-add-button" class="nex-add">＋ Knop plaatsen</button><button id="nex-add-text" class="nex-add">＋ Tekst plaatsen</button><button id="nex-add-photo" class="nex-add">＋ Foto plaatsen</button><input id="nex-photo-file" type="file" accept="image/*" hidden multiple></aside>
+   <aside class="nexos-tools"><div class="nex-section-title">SCHERM</div><button data-screen="home" class="nex-nav active">Startscherm</button><button data-screen="lock" class="nex-nav">Vergrendelscherm</button><div class="nex-section-title">APPS</div><div id="nex-apps"></div><button id="nex-add-app" class="nex-add">＋ Nieuwe app</button><div class="nex-section-title">PLAATSEN</div><button id="nex-add-button" class="nex-add">＋ Knop plaatsen</button><button id="nex-add-text" class="nex-add">＋ Tekst plaatsen</button><button id="nex-add-photo" class="nex-add">＋ Foto plaatsen</button><button id="nex-set-wallpaper" class="nex-add">▧ Achtergrondfoto kiezen</button><input id="nex-wallpaper-file" type="file" accept="image/*" hidden><input id="nex-photo-file" type="file" accept="image/*" hidden multiple></aside>
    <main class="nexos-preview"><div class="nex-preview-caption"><span id="nex-screen-label">STARTSCHERM</span><span>LIVE APPARAATVOORBEELD</span></div>
     <div class="nex-stage"><div class="nex-phone" id="nex-phone">
      <div class="nex-status" id="nex-status">9:41 <span>● ● ▰</span></div>
@@ -36,7 +36,7 @@ export function render(container){
   els().push(e);selectedElement=e.id;draw();
  }
  function draw(){
-  phone.style.setProperty("--nex-bg",data.wallpaper);phone.style.setProperty("--nex-accent",data.accent);phone.style.setProperty("--nex-fg",data.textColor);phone.style.fontFamily=data.font;
+  phone.style.setProperty("--nex-bg",data.wallpaper);phone.style.setProperty("--nex-accent",data.accent);phone.style.setProperty("--nex-fg",data.textColor);phone.style.fontFamily=data.font;phone.style.backgroundImage=data.wallpaperImage?'url("'+data.wallpaperImage+'")':"none";
   $("#nex-status").hidden=!data.statusBar;$("#nex-screen-label").textContent=screen==="lock"?"VERGRENDELSCHERM":screen==="app"?(active()?.name||"APP"):"STARTSCHERM";
   container.querySelectorAll("[data-screen]").forEach(b=>b.classList.toggle("active",b.dataset.screen===screen));
   $("#nex-elements").innerHTML=els().map(e=>'<div class="nex-element '+(selectedElement===e.id?"selected":"")+'" data-e="'+e.id+'" style="left:'+e.x+'%;top:'+e.y+'%;width:'+e.w+'%;height:'+e.h+'%;font-size:'+e.size+'px;color:'+esc(e.color)+';background:'+esc(e.bg)+';border-radius:'+e.radius+'px">'+(e.type==="image"?(e.src?'<img src="'+e.src+'" alt="">':'Foto kiezen'):e.type==="button"?'<span>'+esc(e.text)+'</span>':esc(e.text))+'</div>').join("");
@@ -63,7 +63,7 @@ export function render(container){
   }
  }
  container.querySelectorAll("[data-screen]").forEach(b=>b.onclick=()=>{screen=b.dataset.screen;selectedApp=null;selectedElement=null;draw();});
- $("#nex-add-button").onclick=()=>add("button");$("#nex-add-text").onclick=()=>add("text");$("#nex-add-photo").onclick=()=>{add("image");$("#nex-photo-file").click();};
+ $("#nex-add-button").onclick=()=>add("button");$("#nex-add-text").onclick=()=>add("text");$("#nex-add-photo").onclick=()=>{add("image");$("#nex-photo-file").click();};$("#nex-set-wallpaper").onclick=()=>$("#nex-wallpaper-file").click();$("#nex-wallpaper-file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>3*1024*1024){notify("Kies een afbeelding kleiner dan 3 MB.");e.target.value="";return;}data.wallpaperImage=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(f);});draw();e.target.value="";};
  $("#nex-add-app").onclick=()=>{const a={id:uid(),name:"Nieuwe app",icon:"app",color:data.accent,visible:true,elements:[]};data.apps.push(a);selectedApp=a.id;screen="app";selectedElement=null;draw();};
  $("#nex-apps").onclick=e=>{const b=e.target.closest("[data-pick-app]");if(b){selectedApp=b.dataset.pickApp;screen="app";selectedElement=null;draw();}};
  $("#nex-elements").addEventListener("click",e=>{const n=e.target.closest("[data-e]");if(n){selectedElement=n.dataset.e;draw();}});

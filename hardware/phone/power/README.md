@@ -65,3 +65,20 @@ The Electronics editor also includes a **Battery Protection & Connector Designer
 The validator reports missing datasheet-derived limits as warnings and invalid or unsafe design entries as errors. It compares the estimated charge current with the entered connector continuous-current rating only; it does not calculate discharge peaks, contact heating, derating, fuse coordination, FET safe-operating area, cell balancing or fault-clearing time. No threshold should be copied from a generic example: values must come from the exact selected cell, protection IC and connector datasheets.
 
 The current default design remains intentionally incomplete. This is a requirements capture and arithmetic review tool, not a certified battery management system, safety circuit or physical test.
+
+
+## System power budget and runtime calculator
+
+The Electronics editor includes a **NEX Phone — System Power Budget** panel backed by `js/phone/power-budget.js`. It stores `phonePowerBudget` in the active project and accepts average and peak power estimates for:
+- NEX-SoC
+- RAM and storage
+- Display and touch
+- Cellular modem / RF
+- Wi-Fi, Bluetooth and GNSS
+- Cameras
+- Audio
+- Sensors and other loads
+
+The tool totals the entered average and peak values, applies an editable usable-energy percentage, and estimates runtime from the battery design's calculated Wh. All load defaults are zero because no component-level power measurements or datasheets have been selected. Therefore runtime remains unavailable until credible average-load values are entered.
+
+The peak total is a simple arithmetic sum, not a claim that every subsystem reaches its maximum simultaneously. The model does not yet include regulator efficiency per rail, radio duty cycles, screen brightness profiles, battery discharge-rate derating, aging, temperature, standby leakage or transient waveforms. Use measured workload profiles and worst-case analysis before freezing battery capacity or thermal design.

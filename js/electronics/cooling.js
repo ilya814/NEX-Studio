@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-cooling", name:"NEX Cooling", group:"Koeling", w:110, h:64, color:"#286d85", description:"Warmteverspreider en thermische interface voor processor en voeding.", pins:0, voltage:"Passief", layer:"Mechanisch" };

@@ -1,0 +1,5 @@
+import {validateConnections} from "../electronics/connection-system.js";
+import {validateBuses} from "./mainboard-buses.js";
+import {checkCompatibility} from "./mainboard-compatibility.js";
+import {validatePowerRail} from "./mainboard-power.js";
+export function validateMainboard({components,connections,buses=[],powerChecks=[]}){const issues=[];for(const result of validateConnections(components,connections)){if(!result.valid)issues.push({level:"error",message:"Ongeldige verbinding: ontbrekend onderdeel, zelfverbinding of ongeldige pin."});}for(const bus of validateBuses(buses,components)){if(!bus.valid)issues.push({level:"error",message:"Ongeldige bus: "+bus.name});}issues.push(...checkCompatibility(components,buses));for(const check of powerChecks){const result=validatePowerRail(check.rail,check.voltage);if(!result.valid)issues.push({level:"error",message:check.rail+": "+result.message});}return {valid:!issues.some(issue=>issue.level==="error"),errors:issues.filter(issue=>issue.level==="error").length,warnings:issues.filter(issue=>issue.level==="warning").length,issues};}

@@ -35,3 +35,17 @@ Cell chemistry, capacity, series/parallel arrangement, mechanical format and cha
 
 ## Verification
 Review power-tree budget, worst-case simultaneous loads, inrush, thermal rise, charging faults, brownouts, battery runtime and shutdown behavior. No numerical rail values are approved yet.
+
+## NEX Studio battery design tool
+
+The Electronics & NEX Mainboard editor now includes a **NEX Phone — Battery & Power Designer** panel. Its calculation module is `js/phone/battery-design.js`.
+
+The panel stores the battery design in the current NEX Studio project as `batteryDesign` and calculates:
+- Series/parallel pack nominal voltage, capacity and energy.
+- Editable USB input power, charging-power allocation and conversion-efficiency assumptions.
+- Estimated pack charge current and per-cell C-rate.
+- Basic input-range checks and an optional comparison against a maximum cell charge C-rate entered from the selected cell datasheet.
+
+Initial values are a working model for the current 2S1P investigation, not selected cells or an approved charge profile. The 80% charging allocation and 90% conversion efficiency are editable assumptions. The tool does not simulate thermal behavior, CC/CV taper, cell imbalance, protection ICs, transient response, connector losses or USB-PD negotiation. Its checks are arithmetic/design-entry checks only, not electrical or battery-safety validation.
+
+The cell's permitted charge current must come from the exact manufacturer's datasheet before any charge-rate result can be accepted. No physical battery or charger circuit has been built or tested.

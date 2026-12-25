@@ -1,83 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
-  <meta name="theme-color" content="#090910">
-  <meta name="description"
-        content="NEX Studio - Design your own technology">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11111b">
+  <meta name="description" content="NEX Studio - ontwerp je eigen smartphone.">
   <title>NEX Studio</title>
-
-  <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./css/style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/nex-studio.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon">N</div>
-        <div>
-          <strong>NEX STUDIO</strong>
-          <small>Design your technology</small>
-        </div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="NEX Studio startpagina">
+      <img src="assets/icons/nex-studio.svg" alt="" width="34" height="34">
+      <span>NEX <b>STUDIO</b></span>
+    </a>
+    <div class="top-actions">
+      <span id="save-status" class="save-status">Lokaal project</span>
+      <button id="new-project" class="quiet-button">Nieuw</button>
+      <button id="export-project" class="primary-button">Exporteren</button>
+      <label class="quiet-button import-label">Importeren<input id="import-project" type="file" accept=".json,application/json" hidden></label>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-label">ONTWERPOMGEVING</div>
+      <button class="nav-button active" data-page="home"><span>⌂</span> Overzicht</button>
+      <button class="nav-button" data-page="specifications"><span>▧</span> Telefoonspecificaties</button>
+      <button class="nav-button" data-page="electronics"><span>▦</span> Elektronica</button>
+      <button class="nav-button" data-page="pcb"><span>▤</span> PCB-editor</button>
+      <button class="nav-button" data-page="case"><span>▯</span> Behuizing</button>
+      <button class="nav-button" data-page="display"><span>▣</span> Scherm</button>
+      <button class="nav-button" data-page="assembly"><span>⌘</span> Assemblage</button>
+      <button class="nav-button" data-page="accessories"><span>◇</span> Accessoires</button>
+      <button class="nav-button" data-page="3d"><span>◈</span> 3D-preview</button>
+      <div class="sidebar-bottom">
+        <div class="sidebar-label">PROJECT</div>
+        <div id="project-name">Mijn NEX One</div>
+        <small>Automatisch opgeslagen op dit apparaat</small>
       </div>
-
-      <button id="saveStatus" class="save-status">
-        Saving system ready
-      </button>
-    </header>
-
-    <main class="main-layout">
-
-      <nav class="sidebar" id="navigation">
-        <button data-page="home" class="nav-item active">
-          <span>⌂</span> Home
-        </button>
-
-        <button data-page="electronics" class="nav-item">
-          <span>⌘</span> Electronics
-        </button>
-
-        <button data-page="pcb" class="nav-item">
-          <span>▦</span> PCB Designer
-        </button>
-
-        <button data-page="case" class="nav-item">
-          <span>▢</span> Case Designer
-        </button>
-
-        <button data-page="display" class="nav-item">
-          <span>▣</span> Display
-        </button>
-
-        <button data-page="assembly" class="nav-item">
-          <span>◈</span> Assembly
-        </button>
-
-        <button data-page="accessories" class="nav-item">
-          <span>◇</span> Accessories
-        </button>
-
-        <button data-page="projects" class="nav-item">
-          <span>▤</span> Projects
-        </button>
-      </nav>
-
-      <section id="workspace" class="workspace">
-      </section>
-
-    </main>
-
-    <footer class="bottom-bar">
-      <span>NEX STUDIO V1</span>
-      <span id="projectIndicator">No project open</span>
-    </footer>
+    </aside>
+    <main id="workspace" class="workspace" aria-live="polite"></main>
   </div>
 
-  <script type="module" src="./js/app.js"></script>
+  <div id="toast-area" class="toast-area" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

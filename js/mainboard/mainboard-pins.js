@@ -1,0 +1,6 @@
+const SIDES=["top","right","bottom","left"];
+export function createPinMap(component){const count=Math.max(0,Number(component.pins)||0);const shown=Math.min(count,64);return Array.from({length:shown},(_,i)=>({number:i+1,name:"PIN_"+String(i+1).padStart(2,"0"),side:SIDES[i%4],signal:inferSignal(component,i),electricalType:inferElectricalType(component,i)}));}
+function inferSignal(component,index){const name=(component.type+" "+component.name).toLowerCase();if(name.includes("battery")||name.includes("power")||name.includes("pmic"))return index%4===0?"VBAT":index%4===1?"GND":"PWR_"+(index+1);if(name.includes("usb"))return ["VBUS","D+","D-","GND"][index%4];if(name.includes("ram"))return ["VDD","GND","DQ","CLK"][index%4];return ["GND","VCC","DATA","CLK"][index%4];}
+function inferElectricalType(component,index){const signal=inferSignal(component,index);return signal==="GND"?"ground":signal.startsWith("V")||signal.startsWith("PWR")?"power":"signal";}
+export function validatePinEndpoint(components,componentId,pin){const component=components.find(item=>item.id===componentId);if(!component)return {valid:false,reason:"Component bestaat niet"};if(!SIDES.includes(pin))return {valid:false,reason:"Onbekende pinzijde"};return {valid:true,component};}
+export function pinCountSummary(components){return components.reduce((sum,item)=>sum+(Number(item.pins)||0),0);}

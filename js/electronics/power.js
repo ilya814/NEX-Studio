@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-power", name:"NEX Power", group:"Voeding", w:70, h:58, color:"#73533a", description:"Voedingsbeheer, laadregeling en bescherming van de batterij.", pins:64, voltage:"3.0–20 V input", layer:"Chips" };

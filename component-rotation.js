@@ -1,1 +1,0 @@
-export const rotateComponent=(c,degrees=90)=>({...c,rotation:((c.rotation||0)+degrees)%360});

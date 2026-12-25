@@ -1,1 +1,0 @@
-export function makeButton(label,callback){const b=document.createElement("button");b.className="tool-button";b.textContent=label;b.onclick=callback;return b;}

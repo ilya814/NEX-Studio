@@ -1,1 +1,0 @@
-export const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y); export const degToRad=d=>d*Math.PI/180;

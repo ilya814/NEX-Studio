@@ -1,1 +1,0 @@
-export const createConnection=(from,to,type="signal")=>({id:crypto.randomUUID(),from,to,type}); export const removeConnections=(list,id)=>list.filter(x=>x.from!==id&&x.to!==id);

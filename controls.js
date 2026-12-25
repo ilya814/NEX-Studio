@@ -1,1 +1,0 @@
-export function attachRotationControls(el,callback){let x=null;el.addEventListener("pointerdown",e=>x=e.clientX);el.addEventListener("pointermove",e=>{if(x===null)return;callback(e.clientX-x);x=e.clientX});el.addEventListener("pointerup",()=>x=null);el.addEventListener("pointercancel",()=>x=null);}

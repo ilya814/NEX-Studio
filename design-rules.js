@@ -1,1 +1,0 @@
-export function checkBoard(board){const errors=[];for(const p of board.pads||[])if(p.x<0||p.y<0||p.x>board.width||p.y>board.height)errors.push("Pad buiten printplaat");return {valid:!errors.length,errors};}

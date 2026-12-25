@@ -1,33 +1,16 @@
 import { showEditor, changed, currentProject, notify } from "./editor-utils.js";
-const catalog = [
- ["processor","NEX Core",90,76,"#33394d"],["ram","RAM",62,35,"#276b52"],
- ["storage","Opslag",66,40,"#344b75"],["battery","Batterij",130,65,"#80602d"],
- ["camera","Camera",55,55,"#292d3b"],["usb","USB-C",58,26,"#777f91"],
- ["speaker","Speaker",65,30,"#494d5c"],["antenna","Antenne",75,22,"#9b773b"],
- ["sensor","Sensor",38,38,"#4b5475"],["cooling","Koeling",90,55,"#286d85"]
-];
+import { COMPONENTS } from "../data/data-catalog.js";
 export function render(container) {
- const project=currentProject(); let items=project?.data?.electronics || [];
- showEditor(container,"Elektronica","Sleep onderdelen op het moederbord. Selecteer een onderdeel om het te draaien of te verwijderen.",`
- <div class="toolbar" id="part-tools">${catalog.map(p=>`<button class="tool-button" data-add="${p[0]}">+ ${p[1]}</button>`).join("")}<button class="tool-button" id="rotate">Draaien 90°</button><button class="tool-button" id="delete">Verwijderen</button></div>
- <div class="studio"><div class="studio-workspace"><div class="electronics-board" id="board"></div></div><aside class="panel studio-sidebar"><h2>Eigenschappen</h2><p id="selection-label">Selecteer een onderdeel</p><label>Naam</label><input id="part-name"><label>X</label><input id="part-x" type="number"><label>Y</label><input id="part-y" type="number"><button class="tool-button" id="apply">Toepassen</button></aside></div>`);
- const board=container.querySelector("#board"); let selected=null, drag=null;
- function persist(){changed({electronics:items});}
- function draw(){
-  board.innerHTML="";
-  items.forEach(item=>{
-   const el=document.createElement("div");el.className="electronics-component"+(selected===item.id?" selected":"");
-   el.textContent=item.name;el.style.cssText=`left:${item.x}px;top:${item.y}px;width:${item.w}px;height:${item.h}px;background:${item.color};transform:rotate(${item.rotation||0}deg)`;
-   el.addEventListener("pointerdown",e=>{selected=item.id;drag={item,sx:e.clientX,sy:e.clientY,ox:item.x,oy:item.y};el.setPointerCapture(e.pointerId);update();});
-   el.addEventListener("pointermove",e=>{if(!drag||drag.item!==item)return;item.x=Math.max(0,Math.min(board.clientWidth-item.w,drag.ox+e.clientX-drag.sx));item.y=Math.max(0,Math.min(board.clientHeight-item.h,drag.oy+e.clientY-drag.sy));el.style.left=item.x+"px";el.style.top=item.y+"px";});
-   el.addEventListener("pointerup",()=>{if(drag){drag=null;persist();}});
-   board.appendChild(el);
-  }); update();
- }
- function update(){const item=items.find(i=>i.id===selected);container.querySelector("#selection-label").textContent=item?`Geselecteerd: ${item.name}`:"Selecteer een onderdeel";container.querySelector("#part-name").value=item?.name||"";container.querySelector("#part-x").value=item?.x??"";container.querySelector("#part-y").value=item?.y??"";}
- container.querySelectorAll("[data-add]").forEach(btn=>btn.onclick=()=>{const p=catalog.find(x=>x[0]===btn.dataset.add);const item={id:crypto.randomUUID(),type:p[0],name:p[1],w:p[2],h:p[3],color:p[4],x:20+Math.random()*100,y:20+Math.random()*100,rotation:0};items.push(item);selected=item.id;draw();persist();});
- container.querySelector("#rotate").onclick=()=>{const item=items.find(i=>i.id===selected);if(!item)return notify("Selecteer eerst een onderdeel.");item.rotation=(item.rotation+90)%360;draw();persist();};
- container.querySelector("#delete").onclick=()=>{items=items.filter(i=>i.id!==selected);selected=null;draw();persist();};
- container.querySelector("#apply").onclick=()=>{const item=items.find(i=>i.id===selected);if(!item)return;item.name=container.querySelector("#part-name").value||item.name;item.x=Number(container.querySelector("#part-x").value)||0;item.y=Number(container.querySelector("#part-y").value)||0;draw();persist();};
- draw();
+ let items=currentProject()?.data?.electronics||[], selected=null, drag=null, category='Alles', query='';
+ showEditor(container,'Elektronica & moederbord','Bouw de interne hardware van je smartphone. Zoek componenten, plaats ze en pas hun positie en specificaties aan.',`
+ <div class="toolbar" id="filters"><input id="part-search" placeholder="Zoek component…" aria-label="Zoek component"><select id="part-category"><option>Alles</option>${[...new Set(COMPONENTS.map(x=>x.group))].map(x=>`<option>${x}</option>`).join('')}</select><button class="tool-button" id="rotate">Draaien 90°</button><button class="tool-button" id="duplicate">Dupliceren</button><button class="tool-button" id="delete">Verwijderen</button></div>
+ <div class="studio"><div class="studio-sidebar panel"><h2>Componentenbibliotheek</h2><div id="catalog" class="component-catalog"></div></div><div class="studio-workspace"><div class="electronics-board" id="board"><div class="board-label">NEX MAINBOARD · TOP VIEW</div></div></div><aside class="panel studio-sidebar"><h2>Eigenschappen</h2><p id="selection-label">Selecteer een onderdeel</p><label>Naam</label><input id="part-name"><label>Positie X (px)</label><input id="part-x" type="number"><label>Positie Y (px)</label><input id="part-y" type="number"><label>Breedte (px)</label><input id="part-w" type="number"><label>Hoogte (px)</label><input id="part-h" type="number"><div id="part-info" class="spec-info"></div><button class="tool-button" id="apply">Eigenschappen toepassen</button></aside></div>`);
+ const board=container.querySelector('#board'), catalog=container.querySelector('#catalog');
+ const save=()=>changed({electronics:items});
+ function filtered(){return COMPONENTS.filter(p=>(category==='Alles'||p.group===category)&&(`${p.name} ${p.group} ${p.description}`).toLowerCase().includes(query.toLowerCase()))}
+ function drawCatalog(){catalog.innerHTML='';filtered().forEach(p=>{const b=document.createElement('button');b.className='catalog-item';b.innerHTML=`<span class="catalog-swatch" style="background:${p.color}"></span><span><b>${p.name}</b><small>${p.group}</small></span><span>+</span>`;b.onclick=()=>add(p);catalog.append(b)});if(!catalog.children.length)catalog.textContent='Geen onderdelen gevonden.'}
+ function add(p){const item={id:crypto.randomUUID(),type:p.id,name:p.name,w:p.w,h:p.h,color:p.color,x:24+(items.length%4)*48,y:50+(items.length%6)*48,rotation:0,group:p.group,description:p.description,pins:p.pins,voltage:p.voltage};items=[...items,item];selected=item.id;draw();save()}
+ function updatePanel(){const p=items.find(x=>x.id===selected),el=id=>container.querySelector('#'+id);el('selection-label').textContent=p?`Geselecteerd: ${p.name}`:'Selecteer een onderdeel';el('part-name').value=p?.name||'';el('part-x').value=p?.x??'';el('part-y').value=p?.y??'';el('part-w').value=p?.w??'';el('part-h').value=p?.h??'';el('part-info').innerHTML=p?`<b>${p.group||'Component'}</b><p>${p.description||''}</p><small>Pinnen: ${p.pins??'—'} · Voeding: ${p.voltage||'—'}</small>`:''}
+ function draw(){board.querySelectorAll('.electronics-component').forEach(e=>e.remove());items.forEach(item=>{const el=document.createElement('button');el.className='electronics-component'+(selected===item.id?' selected':'');el.textContent=item.name;el.style.cssText=`left:${item.x}px;top:${item.y}px;width:${item.w}px;height:${item.h}px;background:${item.color};transform:rotate(${item.rotation||0}deg)`;el.onpointerdown=e=>{if(e.button!==0)return;selected=item.id;drag={item,sx:e.clientX,sy:e.clientY,ox:item.x,oy:item.y};el.setPointerCapture(e.pointerId);updatePanel()};el.onpointermove=e=>{if(!drag||drag.item!==item)return;item.x=Math.max(0,Math.min(board.clientWidth-item.w,drag.ox+e.clientX-drag.sx));item.y=Math.max(0,Math.min(board.clientHeight-item.h,drag.oy+e.clientY-drag.sy));el.style.left=item.x+'px';el.style.top=item.y+'px';updatePanel()};el.onpointerup=()=>{if(drag){drag=null;save();draw()}};board.append(el)});updatePanel()}
+ container.querySelector('#part-search').oninput=e=>{query=e.target.value;drawCatalog()};container.querySelector('#part-category').onchange=e=>{category=e.target.value;drawCatalog()};container.querySelector('#rotate').onclick=()=>{const p=items.find(x=>x.id===selected);if(!p)return notify('Selecteer eerst een onderdeel.');p.rotation=(p.rotation+90)%360;draw();save()};container.querySelector('#duplicate').onclick=()=>{const p=items.find(x=>x.id===selected);if(!p)return notify('Selecteer eerst een onderdeel.');const copy={...p,id:crypto.randomUUID(),x:p.x+24,y:p.y+24};items.push(copy);selected=copy.id;draw();save()};container.querySelector('#delete').onclick=()=>{if(!selected)return;items=items.filter(x=>x.id!==selected);selected=null;draw();save()};container.querySelector('#apply').onclick=()=>{const p=items.find(x=>x.id===selected);if(!p)return;for(const k of ['name','x','y','w','h']){const v=container.querySelector('#part-'+k).value;if(k==='name')p[k]=v||p[k];else p[k]=Math.max(1,Number(v)||p[k])}draw();save()};drawCatalog();draw();
 }

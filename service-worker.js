@@ -1,4 +1,4 @@
-const CACHE = "nex-studio-v2";
+const CACHE = "nex-studio-v3";
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(["./", "./index.html", "./css/style.css", "./js/app.js"])));
 });

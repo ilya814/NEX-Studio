@@ -1,1 +1,0 @@
-export const createLayer=name=>({id:crypto.randomUUID(),name,visible:true,locked:false});

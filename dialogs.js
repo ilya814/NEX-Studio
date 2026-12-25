@@ -1,1 +1,0 @@
-export const confirmDialog=message=>Promise.resolve(confirm(message)); export const promptDialog=(message,value="")=>Promise.resolve(prompt(message,value));

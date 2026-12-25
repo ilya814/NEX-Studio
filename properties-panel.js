@@ -1,1 +1,0 @@
-export function renderProperties(el,obj,onChange){el.textContent=obj?JSON.stringify(obj,null,2):"Geen selectie";}

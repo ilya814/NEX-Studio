@@ -159,7 +159,9 @@ export function render(container) {
     const layer = part.layer || activeLayer;
     const item = { ...part, id: crypto.randomUUID(), type: part.id, x: 70 + (items.length * 31) % 650, y: 65 + (items.length * 37) % 450, rotation: 0, layer, locked: false };
     if (snap) { item.x = Math.round(item.x / 8) * 8; item.y = Math.round(item.y / 8) * 8; }
-    items.push(item);\n    if (part.hardwareProfile === "raspberry-pi-cm5") pinDefinitions[item.id] = createCM5PinDefinitions();\n    selected = item.id; draw(); save();
+    items.push(item);
+    if (part.hardwareProfile === "raspberry-pi-cm5") pinDefinitions[item.id] = createCM5PinDefinitions();
+    selected = item.id; draw(); save();
     el("electronics-status").textContent = part.name + " toegevoegd aan laag " + layer + ".";
   }
 

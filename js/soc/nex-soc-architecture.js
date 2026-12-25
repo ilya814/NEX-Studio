@@ -53,6 +53,34 @@ export const NEX_SOC_BASELINE = Object.freeze({
       { code: "111111", mnemonic: "SYSTEM", format: "R", description: "Gereserveerd voor systeeminstructies" }
     ]
   },
+  microarchitecture: {
+    issueWidth: 1,
+    pipeline: ["Fetch", "Decode", "Execute", "Memory", "Writeback"],
+    datapathWidth: 64,
+    addressPathWidth: 64,
+    registerFilePorts: { read: 2, write: 1 },
+    alu: {
+      width: 64,
+      operations: ["ADD", "SUB", "AND", "OR", "XOR", "SHL", "SHR", "COMPARE"],
+      separateUnits: ["MULTIPLY", "DIVIDE"]
+    },
+    instructionDecoder: {
+      tasks: ["opcode herkennen", "instructieformaat bepalen", "registervelden uitlezen", "immediate uitbreiden", "ongeldige opcode detecteren"]
+    },
+    controlUnit: {
+      model: "single-issue in-order",
+      responsibilities: ["register writes", "ALU-selectie", "memory read/write", "branch/jump", "exception control"]
+    },
+    loadStoreUnit: {
+      addressGeneration: "base + signed offset",
+      dataWidth: 64,
+      alignmentCheck: true
+    },
+    exceptionUnit: {
+      handles: ["illegal instruction", "alignment fault", "privilege violation", "external interrupt"],
+      privilegeLevels: ["User", "Supervisor", "Machine"]
+    }
+  },
   instructionGroups: [
     { id: "arithmetic", name: "Rekenen", examples: "ADD, SUB, MUL, DIV" },
     { id: "logic", name: "Logica", examples: "AND, OR, XOR, NOT" },
@@ -73,6 +101,7 @@ export function createNexSocArchitecture(overrides = {}) {
     ...NEX_SOC_BASELINE,
     ...overrides,
     registerFile: { ...NEX_SOC_BASELINE.registerFile, ...(overrides.registerFile || {}) },
+    microarchitecture: { ...NEX_SOC_BASELINE.microarchitecture, ...(overrides.microarchitecture || {}), registerFilePorts: { ...NEX_SOC_BASELINE.microarchitecture.registerFilePorts, ...(overrides.microarchitecture?.registerFilePorts || {}) }, alu: { ...NEX_SOC_BASELINE.microarchitecture.alu, ...(overrides.microarchitecture?.alu || {}) }, instructionDecoder: { ...NEX_SOC_BASELINE.microarchitecture.instructionDecoder, ...(overrides.microarchitecture?.instructionDecoder || {}) }, controlUnit: { ...NEX_SOC_BASELINE.microarchitecture.controlUnit, ...(overrides.microarchitecture?.controlUnit || {}) }, loadStoreUnit: { ...NEX_SOC_BASELINE.microarchitecture.loadStoreUnit, ...(overrides.microarchitecture?.loadStoreUnit || {}) }, exceptionUnit: { ...NEX_SOC_BASELINE.microarchitecture.exceptionUnit, ...(overrides.microarchitecture?.exceptionUnit || {}) } },
     instructionGroups: (overrides.instructionGroups || NEX_SOC_BASELINE.instructionGroups).map(item => ({ ...item })),
     instructionEncoding: { ...NEX_SOC_BASELINE.instructionEncoding, ...(overrides.instructionEncoding || {}), formats: (overrides.instructionEncoding?.formats || NEX_SOC_BASELINE.instructionEncoding.formats).map(item => ({ ...item })), opcodes: (overrides.instructionEncoding?.opcodes || NEX_SOC_BASELINE.instructionEncoding.opcodes).map(item => ({ ...item })) },
     notes: [...(overrides.notes || NEX_SOC_BASELINE.notes)]
@@ -95,5 +124,10 @@ export function validateNexSocArchitecture(architecture) {
   const opcodes = encoding.opcodes || [];
   if (new Set(opcodes.map(item => item.code)).size !== opcodes.length) issues.push("Er zijn dubbele opcode-codes.");
   if (opcodes.some(item => !/^[01]{6}$/.test(item.code))) issues.push("Elke opcode moet exact 6 bits bevatten.");
+  const micro = architecture.microarchitecture || {};
+  if (Number(micro.datapathWidth) !== 64 || Number(micro.addressPathWidth) !== 64) issues.push("De interne datapath en adresbus moeten 64-bit zijn.");
+  if (!Array.isArray(micro.pipeline) || micro.pipeline.length !== 5) issues.push("De eerste pipeline moet vijf fasen bevatten.");
+  if (Number(micro.registerFilePorts?.read) < 2 || Number(micro.registerFilePorts?.write) < 1) issues.push("Het registerbestand vereist minimaal twee leespoorten en één schrijfpoort.");
+  if (Number(micro.alu?.width) !== 64) issues.push("De ALU-databreedte moet 64-bit zijn.");
   return issues;
 }

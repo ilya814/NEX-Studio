@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-sense", name:"NEX Sense", group:"Sensoren", w:58, h:48, color:"#4b5475", description:"Sensorhub voor beweging, nabijheid, licht en omgevingsmetingen.", pins:32, voltage:"1.8 V", layer:"Chips" };

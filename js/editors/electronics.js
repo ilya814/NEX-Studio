@@ -39,6 +39,8 @@ export function render(container) {
       <button class="tool-button" id="wire-mode">Verbinding maken</button>
       <button class="tool-button" id="snap-mode">Raster: aan</button>
       <button class="tool-button" id="pins-mode">Pinnen: aan</button>
+      <button class="tool-button" id="jump-pin-manager">Pin Manager</button>
+      <button class="tool-button" id="jump-schematic">Schematic Editor</button>
       <button class="tool-button" id="rotate">Draaien 90°</button>
       <button class="tool-button" id="duplicate">Dupliceren</button>
       <button class="tool-button" id="delete">Verwijderen</button>
@@ -80,7 +82,7 @@ export function render(container) {
           <div class="mainboard-bus-tools"><h3>Databussen</h3><label>Bus-type</label><select id="mb-bus-type"></select><label>Verbinden met onderdeel</label><select id="mb-bus-target"></select><button class="tool-button" id="mb-add-bus">Bus toevoegen vanaf selectie</button><div id="mb-bus-list"></div></div>
           <div class="mainboard-power-tools"><h3>Voedingscontrole</h3><label>Voedingsrail</label><select id="mb-rail"></select><label>Ontworpen spanning (V)</label><input id="mb-rail-voltage" type="number" step="0.01" value="1.8"><button class="tool-button" id="mb-check-power">Controleer voedingsrail</button><p id="mb-power-result">Nog niet gecontroleerd</p></div>
           <button class="tool-button" id="mb-validate">Volledige moederbordcontrole</button><button class="tool-button primary" id="mb-export">Exporteer NEX netlist</button><p id="mb-validation-result" aria-live="polite">Moederbord nog niet gecontroleerd.</p>
-          <div class="mainboard-pin-manager">
+          <div class="mainboard-pin-manager" id="mainboard-pin-manager">
             <h3>Pin Manager — echte pinbezetting</h3>
             <p class="mb-note">Leg per component de pinnummers, signaalnamen, elektrische richting en spanning vast. De standaard vier canvas-aansluitpunten zijn alleen visuele ankers.</p>
             <label>Component</label><select id="mb-pin-component"></select>
@@ -96,7 +98,7 @@ export function render(container) {
             <p id="mb-pin-status" aria-live="polite">Nog geen pin geselecteerd.</p>
             <button class="tool-button" id="mb-pin-check">Controleer pinbezetting</button>
           </div>
-          <div class="mainboard-schematic">
+          <div class="mainboard-schematic" id="mainboard-schematic">
             <h3>Schematic Editor — elektrische netten</h3>
             <p class="mb-note">Maak verbindingen tussen gedefinieerde componentpinnen. Een net wordt opgeslagen als schema-data; dit is nog geen SPICE-simulatie of gevalideerde elektrische PCB.</p>
             <label>Van component</label><select id="mb-net-from"></select>
@@ -332,6 +334,8 @@ export function render(container) {
     }
     el("mb-net-list").innerHTML=schematicNets.length?schematicNets.map(net=>{const a=items.find(item=>item.id===net.fromComponent),b=items.find(item=>item.id===net.toComponent),pa=(pinDefinitions[net.fromComponent]||[]).find(pin=>pin.id===net.fromPin),pb=(pinDefinitions[net.toComponent]||[]).find(pin=>pin.id===net.toPin);return "<div class=\"mb-pin-row\"><span><b>"+esc(net.name)+" · "+esc(net.kind)+"</b><small>"+esc(a?.name||"Ontbreekt")+"."+esc(pa?.name||"Pin?")+" ↔ "+esc(b?.name||"Ontbreekt")+"."+esc(pb?.name||"Pin?")+"</small></span><button type=\"button\" data-delete-net=\""+net.id+"\">×</button></div>";}).join(""):"<small>Nog geen schema-netten.</small>";
   }
+  el("jump-pin-manager").addEventListener("click",()=>el("mainboard-pin-manager").scrollIntoView({behavior:"smooth",block:"start"}));
+  el("jump-schematic").addEventListener("click",()=>el("mainboard-schematic").scrollIntoView({behavior:"smooth",block:"start"}));
   el("mb-pin-component").addEventListener("change",refreshPinManager);
   el("mb-pin-add").addEventListener("click",()=>{
     const componentId=el("mb-pin-component").value;if(!componentId)return;

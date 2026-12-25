@@ -55,9 +55,9 @@ async function openPage(page) {
 }
 
 document.addEventListener("click", event => {
-  const button = event.target.closest("[data-page], [data-open], #start-os");
+  const button = event.target.closest("[data-page]");
   if (!button) return;
-  const page = button.dataset.page || button.dataset.open || (button.id === "start-os" ? "os" : "");
+  const page = button.dataset.page;
   if (!page) return;
   event.preventDefault();
   void openPage(page);

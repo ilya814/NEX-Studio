@@ -14,6 +14,7 @@ import { createSchematicNet, buildSchematicDocument, validateSchematic, exportSc
 import { createNexSocArchitecture, validateNexSocArchitecture } from "../soc/nex-soc-architecture.js";
 import { createBatteryDesign, calculateBatteryDesign, validateBatteryDesign } from "../phone/battery-design.js";
 import { createBatteryProtection, validateBatteryProtection } from "../phone/battery-protection.js";
+import { createPowerBudget, calculatePowerBudget, validatePowerBudget } from "../phone/power-budget.js";
 
 const BOARD = { width: 900, height: 620 };
 const LAYERS = ["PCB", "Chips", "Connectors", "Mechanisch"];
@@ -28,6 +29,7 @@ export function render(container) {
   let nexSocArchitecture = createNexSocArchitecture(currentProject()?.data?.nexSocArchitecture || {});
   let batteryDesign = createBatteryDesign(currentProject()?.data?.batteryDesign || {});
   let batteryProtection = createBatteryProtection(currentProject()?.data?.batteryProtection || {});
+  let phonePowerBudget = createPowerBudget(currentProject()?.data?.phonePowerBudget || {});
   let selected = null, drag = null, category = "Alles", query = "";
   let layerFilter = "Alles", activeLayer = "Chips", wireMode = false, wireStart = null;
   let snap = true, showPins = true;
@@ -190,6 +192,16 @@ export function render(container) {
               <button class="tool-button" id="bp-validate">Controleer beveiliging & connector</button>
               <div id="bp-validation" aria-live="polite">Nog niet gecontroleerd.</div>
             </div>
+            <div class="nex-power-budget">
+              <h4>NEX Phone — System Power Budget</h4>
+              <p class="mb-note">Voer per subsysteem gemiddelde en piekvermogens in op basis van datasheets of metingen. Lege kennis wordt niet vervangen door verzonnen waarden.</p>
+              <label>Bruikbaar deel van batterij-energie (%)</label><input id="pb-usable" type="number" min="1" max="100" step="1">
+              <div class="nex-power-budget-table" id="pb-loads"></div>
+              <div class="nex-battery-results" id="pb-results"></div>
+              <button class="tool-button" id="pb-validate">Controleer power budget</button>
+              <button class="tool-button primary" id="pb-save">Sla power budget op</button>
+              <div id="pb-validation" aria-live="polite">Nog geen power budget ingevoerd.</div>
+            </div>
           </section>
         </div></div>
       </aside>
@@ -197,7 +209,7 @@ export function render(container) {
 
   const board = container.querySelector("#board"), catalog = container.querySelector("#catalog");
   const el = id => container.querySelector("#" + id);
-  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets, nexSocArchitecture, batteryDesign, batteryProtection });
+  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets, nexSocArchitecture, batteryDesign, batteryProtection, phonePowerBudget });
   function syncMainboardFields() {
     for (const [id,key] of [["mb-name","name"],["mb-width","width"],["mb-height","height"],["mb-layers","layers"],["mb-thickness","thickness"],["mb-substrate","substrate"],["mb-logic","logicVoltage"],["mb-input","inputVoltage"]]) el(id).value = mainboardConfig[key];
   }
@@ -492,6 +504,22 @@ export function render(container) {
   for(const [id] of protectionFields)el(id).addEventListener("input",readBatteryProtection);
   for(const [id] of protectionChecks)el(id).addEventListener("change",readBatteryProtection);
   el("bp-pack-id").addEventListener("change",readBatteryProtection);
+  function renderPowerBudget(){
+    el("pb-usable").value=phonePowerBudget.usableEnergyPercent;
+    el("pb-loads").innerHTML=phonePowerBudget.loads.map(load=>"<div class=\\"pb-load-row\\"><b>"+esc(load.name)+"</b><label>Gemiddeld (W)<input type=\\"number\\" min=\\"0\\" step=\\"0.01\\" data-pb-id=\\""+load.id+"\\" data-pb-field=\\"averagePowerW\\" value=\\""+load.averagePowerW+"\\"></label><label>Piek (W)<input type=\\"number\\" min=\\"0\\" step=\\"0.01\\" data-pb-id=\\""+load.id+"\\" data-pb-field=\\"peakPowerW\\" value=\\""+load.peakPowerW+"\\"></label></div>").join("");
+    const result=calculatePowerBudget(phonePowerBudget,calculateBatteryDesign(batteryDesign));
+    const fmt=value=>Number.isFinite(value)?value.toFixed(2):"—";
+    el("pb-results").innerHTML=[["Gemiddeld totaal",fmt(result.averagePowerW)+" W"],["Gelijktijdige piek-som",fmt(result.peakPowerW)+" W"],["Bruikbare energie (model)",fmt(result.usableEnergyWh)+" Wh"],["Geschatte runtime",result.estimatedRuntimeHours==null?"Nog niet berekenbaar":fmt(result.estimatedRuntimeHours)+" uur"]].map(([label,value])=>"<div><small>"+esc(label)+"</small><b>"+esc(value)+"</b></div>").join("");
+  }
+  function readPowerBudget(){
+    phonePowerBudget.usableEnergyPercent=Number(el("pb-usable").value);
+    phonePowerBudget.loads=phonePowerBudget.loads.map(load=>{const next={...load};for(const field of ["averagePowerW","peakPowerW"]){const input=el("pb-loads").querySelector("[data-pb-id=\\""+load.id+"\\"][data-pb-field=\\""+field+"\\"]");next[field]=input&&input.value!==""?Number(input.value):0;}return next;});
+    phonePowerBudget=createPowerBudget(phonePowerBudget);
+  }
+  el("pb-loads").addEventListener("input",()=>{readPowerBudget();renderPowerBudget();});
+  el("pb-usable").addEventListener("input",()=>{readPowerBudget();renderPowerBudget();});
+  el("pb-save").addEventListener("click",()=>{readPowerBudget();save();el("pb-validation").textContent="Power budget opgeslagen in dit NEX Studio-project.";});
+  el("pb-validate").addEventListener("click",()=>{readPowerBudget();const issues=validatePowerBudget(phonePowerBudget);save();el("pb-validation").innerHTML=issues.length?"<ul>"+issues.map(issue=>"<li class=\\"mb-"+issue.level+"\\">"+esc(issue.message)+"</li>").join("")+"</ul>":"Invoercontrole geslaagd. Meetdata en worst-case systeemvalidatie blijven nodig.";el("pb-validation").className=issues.some(issue=>issue.level==="error")?"mb-invalid":"mb-valid";renderPowerBudget();});
   function renderNexSocArchitecture() {
     const reg = nexSocArchitecture.registerFile;
     el("nex-soc-summary").innerHTML = [
@@ -543,6 +571,7 @@ export function render(container) {
   });
   syncBatteryFields();
   syncBatteryProtection();
+  renderPowerBudget();
   renderNexSocArchitecture();
   syncMainboardFields(); refreshBusTools(); refreshPinManager(); drawCatalog(); draw(); save();
 }

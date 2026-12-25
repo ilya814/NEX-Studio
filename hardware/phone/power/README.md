@@ -49,3 +49,19 @@ The panel stores the battery design in the current NEX Studio project as `batter
 Initial values are a working model for the current 2S1P investigation, not selected cells or an approved charge profile. The 80% charging allocation and 90% conversion efficiency are editable assumptions. The tool does not simulate thermal behavior, CC/CV taper, cell imbalance, protection ICs, transient response, connector losses or USB-PD negotiation. Its checks are arithmetic/design-entry checks only, not electrical or battery-safety validation.
 
 The cell's permitted charge current must come from the exact manufacturer's datasheet before any charge-rate result can be accepted. No physical battery or charger circuit has been built or tested.
+
+
+## Battery protection and connector designer
+
+The Electronics editor also includes a **Battery Protection & Connector Designer** backed by `js/phone/battery-protection.js`. It stores `batteryProtection` in the active NEX Studio project and records:
+- Pack protection device and cell-monitor references.
+- Per-cell overvoltage/undervoltage thresholds and pack overcurrent limit.
+- Short-circuit protection requirement.
+- Temperature-sensor count and separate charge/discharge temperature windows.
+- Removable-pack connector part number, continuous-current rating and contact count.
+- Keying, recessed contacts, reverse-insertion prevention and serviceability.
+- Pack identification and optional fuel-gauge reference.
+
+The validator reports missing datasheet-derived limits as warnings and invalid or unsafe design entries as errors. It compares the estimated charge current with the entered connector continuous-current rating only; it does not calculate discharge peaks, contact heating, derating, fuse coordination, FET safe-operating area, cell balancing or fault-clearing time. No threshold should be copied from a generic example: values must come from the exact selected cell, protection IC and connector datasheets.
+
+The current default design remains intentionally incomplete. This is a requirements capture and arithmetic review tool, not a certified battery management system, safety circuit or physical test.

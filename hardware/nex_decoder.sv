@@ -8,7 +8,7 @@ module nex_decoder (
     output logic signed [25:0] displacement,
     output logic reg_write, mem_read, mem_write,
     output logic branch_equal, branch_not_equal,
-    output logic jump, call, ret, use_immediate,
+    output logic jump, call, ret, use_immediate, move, multiply, divide,
     output logic [3:0] alu_operation
 );
     import nex_isa_pkg::*;
@@ -24,13 +24,16 @@ module nex_decoder (
     always_comb begin
         valid=0; illegal=0; reg_write=0; mem_read=0; mem_write=0;
         branch_equal=0; branch_not_equal=0; jump=0; call=0; ret=0;
-        use_immediate=0; alu_operation=ALU_ADD;
+        use_immediate=0; move=0; multiply=0; divide=0; alu_operation=ALU_ADD;
         case (opcode)
             NEX_OP_ADD, NEX_OP_SUB, NEX_OP_AND, NEX_OP_OR,
             NEX_OP_XOR, NEX_OP_SHL, NEX_OP_SHR, NEX_OP_MOVE,
             NEX_OP_MUL, NEX_OP_DIV: begin
                 if (instruction[10:0] == 0) begin
                     valid=1; reg_write=1;
+                    if (opcode == NEX_OP_MOVE) move=1;
+                    if (opcode == NEX_OP_MUL) multiply=1;
+                    if (opcode == NEX_OP_DIV) divide=1;
                     case(opcode)
                         NEX_OP_SUB: alu_operation=ALU_SUB;
                         NEX_OP_AND: alu_operation=ALU_AND;

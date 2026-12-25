@@ -81,6 +81,10 @@ export function render(container) {
             <div class="nex-soc-summary" id="nex-soc-summary"></div>
             <h4>Registerbestand</h4>
             <div id="nex-soc-registers" class="nex-soc-registers"></div>
+            <h4>Instructiecodering — NEX-ISA</h4>
+            <div id="nex-soc-formats" class="nex-soc-formats"></div>
+            <h4>Opcode-register</h4>
+            <div class="nex-soc-opcode-wrap"><table class="nex-soc-opcode-table"><thead><tr><th>Opcode</th><th>Instructie</th><th>Formaat</th><th>Functie</th></tr></thead><tbody id="nex-soc-opcodes"></tbody></table></div>
             <h4>Instructiegroepen</h4>
             <div id="nex-soc-instructions" class="nex-soc-instructions"></div>
             <p class="mb-note" id="nex-soc-notes"></p>
@@ -398,6 +402,13 @@ export function render(container) {
       ["Statusregister", reg.statusRegister],
       ["Privilegeniveaus", nexSocArchitecture.privilegeLevels.join(" · ")]
     ].map(([label,value]) => "<div><small>"+esc(label)+"</small><b>"+esc(value)+"</b></div>").join("");
+    const encoding = nexSocArchitecture.instructionEncoding;
+    el("nex-soc-formats").innerHTML = encoding.formats.map(format =>
+      "<div><b>"+esc(format.id)+" · "+esc(format.name)+"</b><small>"+esc(format.fields)+"</small><small>"+esc(format.use)+"</small></div>"
+    ).join("");
+    el("nex-soc-opcodes").innerHTML = encoding.opcodes.map(op =>
+      "<tr><td><code>"+esc(op.code)+"</code></td><td><b>"+esc(op.mnemonic)+"</b></td><td>"+esc(op.format)+"</td><td>"+esc(op.description)+"</td></tr>"
+    ).join("");
     el("nex-soc-instructions").innerHTML = nexSocArchitecture.instructionGroups.map(group =>
       "<div><b>"+esc(group.name)+"</b><small>"+esc(group.examples)+"</small></div>"
     ).join("");

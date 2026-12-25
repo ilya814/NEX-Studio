@@ -3,6 +3,12 @@ import { COMPONENTS } from "../data/data-catalog.js";
 import { MODULE as MAINBOARD } from "../electronics/mainboard.js";
 import { makeConnection, validateConnections } from "../electronics/connection-system.js";
 import { drawCircuitLayer } from "../electronics/circuit-editor.js";
+import { createMainboard, normalizeMainboard } from "../mainboard/mainboard-core.js";
+import { BUS_TYPES, createBus } from "../mainboard/mainboard-buses.js";
+import { validateMainboard } from "../mainboard/mainboard-validation.js";
+import { POWER_RAILS } from "../mainboard/mainboard-power.js";
+import { saveMainboard, readMainboard } from "../mainboard/mainboard-storage.js";
+import { exportMainboard } from "../mainboard/mainboard-export.js";
 
 const BOARD = { width: 900, height: 620 };
 const LAYERS = ["PCB", "Chips", "Connectors", "Mechanisch"];
@@ -10,6 +16,8 @@ const LAYERS = ["PCB", "Chips", "Connectors", "Mechanisch"];
 export function render(container) {
   let items = [...(currentProject()?.data?.electronics || [])];
   let connections = [...(currentProject()?.data?.connections || [])];
+  let mainboardConfig = normalizeMainboard(readMainboard(currentProject()) || currentProject()?.data?.mainboardConfig || createMainboard());
+  let buses = [...(currentProject()?.data?.mainboardBuses || [])];
   let selected = null, drag = null, category = "Alles", query = "";
   let layerFilter = "Alles", activeLayer = "Chips", wireMode = false, wireStart = null;
   let snap = true, showPins = true;
@@ -57,13 +65,33 @@ export function render(container) {
         <div id="part-info" class="spec-info"></div>
         <button class="tool-button primary" id="apply">Wijzigingen toepassen</button>
         <button class="tool-button" id="lock-part">Vergrendelen</button>
-        <div class="circuit-check"><h3>Verbindingen</h3><p id="connection-count">0 verbindingen</p><label>Nieuw verbindingstype</label><select id="wire-kind"><option>Signal</option><option>Power</option><option>Data</option><option>Ground</option></select><button class="tool-button" id="check-circuit">Controleer circuit</button><p id="circuit-result" aria-live="polite">Nog niet gecontroleerd</p></div>
+        <div class="circuit-check"><h3>Verbindingen</h3><p id="connection-count">0 verbindingen</p><label>Nieuw verbindingstype</label><select id="wire-kind"><option>Signal</option><option>Power</option><option>Data</option><option>Ground</option></select><button class="tool-button" id="check-circuit">Controleer circuit</button><p id="circuit-result" aria-live="polite">Nog niet gecontroleerd</p>
+        <div class="mainboard-engineering">
+          <h3>NEX Mainboard configuratie</h3>
+          <label>Moederbordnaam</label><input id="mb-name" maxlength="60">
+          <div class="inspector-grid"><div><label>Breedte (mm)</label><input id="mb-width" type="number" min="20" max="300" step="0.1"></div><div><label>Hoogte (mm)</label><input id="mb-height" type="number" min="20" max="400" step="0.1"></div><div><label>PCB-lagen</label><input id="mb-layers" type="number" min="2" max="16" step="2"></div><div><label>Dikte (mm)</label><input id="mb-thickness" type="number" min="0.4" max="3.2" step="0.1"></div></div>
+          <label>Substraat</label><select id="mb-substrate"><option>FR-4</option><option>Rogers</option><option>Polyimide</option><option>Aluminium PCB</option></select>
+          <div class="inspector-grid"><div><label>Logica (V)</label><input id="mb-logic" type="number" min="0.5" max="5.5" step="0.1"></div><div><label>Ingang (V)</label><input id="mb-input" type="number" min="1" max="24" step="0.1"></div></div>
+          <button class="tool-button" id="mb-save">Moederbordconfiguratie opslaan</button>
+          <div class="mainboard-bus-tools"><h3>Databussen</h3><label>Bus-type</label><select id="mb-bus-type"></select><label>Verbinden met onderdeel</label><select id="mb-bus-target"></select><button class="tool-button" id="mb-add-bus">Bus toevoegen vanaf selectie</button><div id="mb-bus-list"></div></div>
+          <div class="mainboard-power-tools"><h3>Voedingscontrole</h3><label>Voedingsrail</label><select id="mb-rail"></select><label>Ontworpen spanning (V)</label><input id="mb-rail-voltage" type="number" step="0.01" value="1.8"><button class="tool-button" id="mb-check-power">Controleer voedingsrail</button><p id="mb-power-result">Nog niet gecontroleerd</p></div>
+          <button class="tool-button" id="mb-validate">Volledige moederbordcontrole</button><button class="tool-button primary" id="mb-export">Exporteer NEX netlist</button><p id="mb-validation-result" aria-live="polite">Moederbord nog niet gecontroleerd.</p>
+        </div></div>
       </aside>
     </div>`);
 
   const board = container.querySelector("#board"), catalog = container.querySelector("#catalog");
   const el = id => container.querySelector("#" + id);
-  const save = () => changed({ electronics: items, connections });
+  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses });
+  function syncMainboardFields() {
+    for (const [id,key] of [["mb-name","name"],["mb-width","width"],["mb-height","height"],["mb-layers","layers"],["mb-thickness","thickness"],["mb-substrate","substrate"],["mb-logic","logicVoltage"],["mb-input","inputVoltage"]]) el(id).value = mainboardConfig[key];
+  }
+  function refreshBusTools() {
+    const target=el("mb-bus-target"), old=target.value;
+    target.innerHTML=items.filter(item=>item.id!==selected).map(item=>"<option value=\""+item.id+"\">"+esc(item.name)+"</option>").join("");
+    if([...target.options].some(option=>option.value===old))target.value=old;
+    el("mb-bus-list").innerHTML=buses.length?buses.map(bus=>{const a=items.find(item=>item.id===bus.from),b=items.find(item=>item.id===bus.to);return "<div class=\"mb-bus-row\"><span><b>"+esc(bus.type)+"</b><small>"+esc(a?.name||"Ontbreekt")+" ↔ "+esc(b?.name||"Ontbreekt")+"</small></span><button type=\"button\" data-remove-bus=\""+bus.id+"\">×</button></div>";}).join(""):"<small>Nog geen databussen gedefinieerd.</small>";
+  }
   const selectedItem = () => items.find(item => item.id === selected);
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
   const pinPoint = (item, side) => {
@@ -107,6 +135,7 @@ export function render(container) {
     el("part-info").innerHTML = part ? `<b>${esc(part.group || "Hardware")}</b><p>${esc(part.description || "")}</p><small>Fysieke pinnen: ${esc(part.pins ?? "—")} · Type: ${esc(part.voltage || "Niet opgegeven")}</small>` : "";
     el("lock-part").textContent = part?.locked ? "Ontgrendelen" : "Vergrendelen";
     el("lock-part").disabled = !part;
+    refreshBusTools();
   }
 
   function renderConnections() {
@@ -121,7 +150,7 @@ export function render(container) {
     visibleItems.forEach(item => {
       const node = document.createElement("button");
       node.className = "electronics-component" + (selected === item.id ? " selected" : "") + (item.locked ? " locked" : "");
-      node.textContent = item.name; node.title = item.name;
+      node.textContent = item.name; node.title = item.name; node.dataset.componentId = item.id;
       node.style.cssText = `left:${item.x}px;top:${item.y}px;width:${item.w}px;height:${item.h}px;background:${item.color};transform:rotate(${item.rotation || 0}deg)`;
       node.addEventListener("pointerdown", event => {
         if (event.button !== 0 || wireMode || item.locked) return;
@@ -159,7 +188,7 @@ export function render(container) {
   }
 
   function drawSelection() {
-    board.querySelectorAll(".electronics-component").forEach(node => node.classList.toggle("selected", node.title === selectedItem()?.name));
+    board.querySelectorAll(".electronics-component").forEach(node => node.classList.toggle("selected", node.dataset.componentId === selected));
   }
 
   function handlePin(item, side) {
@@ -227,6 +256,32 @@ export function render(container) {
     draw(); save(); notify("Eigenschappen opgeslagen.");
   });
   el("lock-part").addEventListener("click", () => { const part = selectedItem(); if (!part) return; part.locked = !part.locked; draw(); save(); });
+  el("mb-bus-type").innerHTML=BUS_TYPES.map(type=>"<option>"+type+"</option>").join("");
+  el("mb-rail").innerHTML=POWER_RAILS.map(rail=>"<option value=\""+rail.name+"\">"+rail.name+" ("+rail.min+"–"+rail.max+" V)</option>").join("");
+  el("mb-save").addEventListener("click", () => {
+    mainboardConfig=normalizeMainboard({...mainboardConfig,name:el("mb-name").value.trim()||"NEX Mainboard",width:el("mb-width").value,height:el("mb-height").value,layers:el("mb-layers").value,thickness:el("mb-thickness").value,substrate:el("mb-substrate").value,logicVoltage:el("mb-logic").value,inputVoltage:el("mb-input").value});
+    saveMainboard(mainboardConfig,items,buses); save(); syncMainboardFields(); notify("NEX Mainboard-configuratie opgeslagen.");
+  });
+  el("mb-add-bus").addEventListener("click", () => {
+    if(!selected)return notify("Selecteer eerst het eerste onderdeel op het bord.");
+    const target=el("mb-bus-target").value;
+    if(!target)return notify("Voeg eerst een tweede onderdeel toe.");
+    const type=el("mb-bus-type").value;
+    buses.push(createBus({type,from:selected,to:target,name:type+" verbinding"}));
+    saveMainboard(mainboardConfig,items,buses);refreshBusTools();notify(type+"-bus toegevoegd.");
+  });
+  el("mb-bus-list").addEventListener("click",event=>{const button=event.target.closest("[data-remove-bus]");if(!button)return;buses=buses.filter(bus=>bus.id!==button.dataset.removeBus);saveMainboard(mainboardConfig,items,buses);refreshBusTools();});
+  el("mb-check-power").addEventListener("click",()=>{
+    const rail=el("mb-rail").value,voltage=Number(el("mb-rail-voltage").value),spec=POWER_RAILS.find(item=>item.name===rail);
+    const valid=Number.isFinite(voltage)&&voltage>=spec.min&&voltage<=spec.max;
+    el("mb-power-result").textContent=valid?rail+": "+voltage+" V valt binnen de opgegeven ontwerplimieten.":rail+": "+voltage+" V valt buiten "+spec.min+"–"+spec.max+" V.";
+    el("mb-power-result").className=valid?"mb-valid":"mb-invalid";
+  });
+  el("mb-validate").addEventListener("click",()=>{
+    const result=validateMainboard({components:items,connections,buses,powerChecks:[{rail:el("mb-rail").value,voltage:el("mb-rail-voltage").value}]});
+    el("mb-validation-result").innerHTML="<b>"+(result.valid?"Geen blokkerende fouten":"Controle gevonden")+"</b> · "+result.errors+" fouten · "+result.warnings+" waarschuwingen"+(result.issues.length?"<ul>"+result.issues.map(issue=>"<li class=\"mb-"+issue.level+"\">"+esc(issue.message)+"</li>").join("")+"</ul>":"");
+  });
+  el("mb-export").addEventListener("click",()=>{mainboardConfig=normalizeMainboard(mainboardConfig);exportMainboard(mainboardConfig,items,connections,buses);notify("NEX netlist geëxporteerd als JSON.");});
   el("check-circuit").addEventListener("click", () => {
     const results = validateConnections(items, connections);
     const invalid = results.filter(result => !result.valid).length;
@@ -242,5 +297,5 @@ export function render(container) {
     el("electronics-status").textContent = "Circuitcontrole voltooid. Dit is een ontwerpcontrole, geen elektrische simulatie.";
   });
 
-  drawCatalog(); draw(); save();
+  syncMainboardFields(); refreshBusTools(); drawCatalog(); draw(); save();
 }

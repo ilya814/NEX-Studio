@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-expansion", name:"NEX Expansion", group:"Uitbreiding", w:76, h:36, color:"#6a5a86", description:"Uitbreidingsconnector voor toekomstige NEX-modules en accessoires.", pins:40, voltage:"3.3 V", layer:"Connectors" };

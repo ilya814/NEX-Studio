@@ -1,0 +1,1 @@
+export const snap=(v,size=10)=>Math.round(v/size)*size;

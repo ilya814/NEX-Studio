@@ -1,0 +1,1 @@
+export function renderComponentMenu(el,items,onSelect){el.innerHTML="";items.forEach(item=>{const b=document.createElement("button");b.textContent=item.name;b.onclick=()=>onSelect(item);el.append(b)});}

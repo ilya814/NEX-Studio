@@ -1,0 +1,1 @@
+export const createPhoneObject=()=>({id:crypto.randomUUID(),type:"phone",width:85,height:185,depth:12});

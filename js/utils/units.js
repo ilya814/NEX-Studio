@@ -1,0 +1,1 @@
+export const mmToPixels=(mm,scale=2)=>mm*scale; export const pixelsToMm=(px,scale=2)=>px/scale;

@@ -1,0 +1,1 @@
+export async function loadModel(url){const r=await fetch(url);if(!r.ok)throw new Error("Model niet gevonden");return r.arrayBuffer();}

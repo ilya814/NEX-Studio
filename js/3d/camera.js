@@ -1,0 +1,1 @@
+export const createCamera=()=>({zoom:1,rotationX:0,rotationY:0});

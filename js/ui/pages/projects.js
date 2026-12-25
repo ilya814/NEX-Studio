@@ -1,0 +1,1 @@
+export function render(container){container.innerHTML="<section class='page'><div class='page-head'><h1>Project</h1><p>Je actieve project wordt lokaal in je browser bewaard. Gebruik Exporteren in de bovenbalk om een reservekopie te maken.</p></div></section>";}

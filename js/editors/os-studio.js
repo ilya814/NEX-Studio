@@ -13,7 +13,7 @@ const starter=()=>[
 
 export function render(container){
  const saved=currentProject()?.data?.osConfig||{};
- const data={...defaults,...saved,apps:Array.isArray(saved.apps)?saved.apps.map((a,i)=>typeof a==="string"?{id:uid(),name:a,icon:iconNames[i%iconNames.length],color:"#c4b5fd",description:a,visible:true,elements:starter()}:({...a,elements:Array.isArray(a.elements)?a.elements:starter(),visible:a.visible!==false})):[],elements:Array.isArray(saved.elements)?saved.elements:starter()};
+ const data={...defaults,...saved,apps:Array.isArray(saved.apps)?saved.apps.map((a,i)=>typeof a==="string"?{id:uid(),name:a,icon:iconNames[i%iconNames.length],color:"#c4b5fd",description:a,visible:true,elements:starter()}:({...a,icon:ICONS[a.icon]?a.icon:({ "⚙️":"settings","📁":"folder","🌐":"browser","🎵":"music","🎮":"game","📝":"notes","📷":"camera","🖼️":"photos","💬":"messages","📅":"calendar","🧮":"calculator","🗺️":"maps","☀️":"weather","🔋":"battery","⭐":"star","📱":"phone" }[a.icon]||"app"),elements:Array.isArray(a.elements)?a.elements:starter(),visible:a.visible!==false})):[],elements:Array.isArray(saved.elements)?saved.elements:starter()};
  if(!data.apps.length)data.apps=[{id:uid(),name:"Instellingen",icon:"settings",color:"#c4b5fd",description:"Pas instellingen aan",visible:true,elements:starter()}];
  let selectedApp=null,selectedElement=null,screen="home",mode="design",dragId=null;
  showEditor(container,"OS Studio","Professionele visuele editor voor je eigen besturingssysteem.",`
@@ -57,7 +57,8 @@ export function render(container){
   }else if(a&&screen==="app"){
    $("#os-selection-type").textContent="APP";
    props.innerHTML=`<div class="os-inspector-group"><h4>App-identiteit</h4>${textField("Naam","app-name",a.name)}<div class="os-icon-picker-wrap"><label class="os-prop-field">App-icoon</label><div class="os-icon-picker" id="os-icon-picker">${iconNames.map(name=>`<button type="button" class="os-icon-choice ${a.icon===name?"active":""}" data-icon-choice="${name}" aria-label="${name}" title="${name}">${iconSvg(name)}</button>`).join("")}</div></div>${colorField("App-kleur","app-color",a.color)}${textField("Beschrijving","app-description",a.description)}</div><div class="os-inspector-group"><h4>App scherm</h4><p class="os-inspector-empty">Voeg elementen toe via Insert Element. Versleep ze en pas hun eigenschappen hier aan.</p></div><button id="os-remove-app" class="os-delete-element">Verwijder app</button>`;
-   props.querySelectorAll("[data-prop]").forEach(input=>input.addEventListener("input",()=>{const k=input.dataset.prop.replace("app-","");a[k]=input.value;renderCanvas();}));\n   props.querySelectorAll("[data-icon-choice]").forEach(button=>button.addEventListener("click",()=>{a.icon=button.dataset.iconChoice;renderCanvas();renderProps();}));
+   props.querySelectorAll("[data-prop]").forEach(input=>input.addEventListener("input",()=>{const k=input.dataset.prop.replace("app-","");a[k]=input.value;renderCanvas();}));
+   props.querySelectorAll("[data-icon-choice]").forEach(button=>button.addEventListener("click",()=>{a.icon=button.dataset.iconChoice;renderCanvas();renderProps();}));
    $("#os-remove-app").onclick=()=>{data.apps=data.apps.filter(x=>x.id!==a.id);selectedApp=null;screen="home";renderCanvas();renderProps();};
   }else{
    $("#os-selection-type").textContent=screen.toUpperCase();

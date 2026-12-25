@@ -1,0 +1,1 @@
+export const createScene=()=>({objects:[],background:"#11121c"});

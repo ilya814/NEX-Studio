@@ -1,0 +1,1 @@
+export function showToast(message){const area=document.querySelector("#toast-area");const el=document.createElement("div");el.className="toast";el.textContent=message;area.append(el);setTimeout(()=>el.remove(),2800);}

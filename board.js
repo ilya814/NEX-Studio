@@ -1,0 +1,1 @@
+export const createBoard=(width=700,height=450)=>({id:crypto.randomUUID(),width,height,pads:[],traces:[],layers:["Top Copper","Bottom Copper","Silkscreen","Outline"]});

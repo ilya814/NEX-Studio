@@ -1,0 +1,1 @@
+export const defaultLighting={ambient:.5,key:.9,fill:.35};

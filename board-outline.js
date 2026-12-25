@@ -1,0 +1,1 @@
+export const rectangleOutline=(w,h)=>[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}];

@@ -1,0 +1,1 @@
+export const materials={titanium:"#858c99",glass:"#303b57",plastic:"#252936",ceramic:"#d8d8dc"};

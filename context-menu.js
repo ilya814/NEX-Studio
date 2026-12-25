@@ -1,0 +1,1 @@
+export function closeContextMenu(){document.querySelector("#nex-context-menu")?.remove();}

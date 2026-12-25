@@ -12,7 +12,7 @@ This roadmap tracks the work required to move from concept to a validated, manuf
 
 ## Phase 1 — System architecture
 - [x] Initial phone subsystem map
-- [ ] System block diagram with all interfaces
+- [x] Initial system block diagram (interfaces still TBD)
 - [ ] Interface-control document and clock/reset map
 - [ ] Power-domain and rail budget
 - [ ] Security threat model and trust boundaries

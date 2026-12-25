@@ -1,3 +1,14 @@
+import { MODULE as MAINBOARD } from "../electronics/mainboard.js";
+import { MODULE as CORE } from "../electronics/core.js";
+import { MODULE as POWER } from "../electronics/power.js";
+import { MODULE as VISION } from "../electronics/vision.js";
+import { MODULE as DISPLAY } from "../electronics/display.js";
+import { MODULE as CONNECT } from "../electronics/connect.js";
+import { MODULE as SENSE } from "../electronics/sense.js";
+import { MODULE as AUDIO } from "../electronics/audio.js";
+import { MODULE as COOLING } from "../electronics/cooling.js";
+import { MODULE as EXPANSION } from "../electronics/expansion.js";
+
 export const COMPONENTS = [
  {id:'soc',name:'Processor / SoC',group:'Rekenkracht',w:86,h:70,color:'#344a70',description:'Centrale chip voor CPU, GPU, ISP en modem.',pins:180,voltage:'0.7–1.1 V'},
  {id:'ram',name:'LPDDR-geheugen',group:'Geheugen',w:72,h:38,color:'#276b52',description:'Werkgeheugen voor actieve apps en processen.',pins:96,voltage:'0.5 V'},
@@ -28,5 +39,6 @@ export const COMPONENTS = [
  {id:'cooling',name:'Koelplaat / graphite',group:'Koeling',w:96,h:58,color:'#286d85',description:'Verspreidt warmte over het frame.',pins:0,voltage:'Passief'},
  {id:'simtray',name:'SIM-houder',group:'Mechanisch',w:54,h:20,color:'#8b8d95',description:'Mechanische houder voor nano-SIM.',pins:0,voltage:'—'},
  {id:'button',name:'Zijknop-module',group:'Mechanisch',w:44,h:18,color:'#7b7f8b',description:'Power- en volumeknoppen met flexkabel.',pins:6,voltage:'3.3 V'},
- {id:'board',name:'Moederbord',group:'Basis',w:260,h:340,color:'#245b48',description:'Hoofdprint waarop componenten worden gemonteerd.',pins:0,voltage:'Meerdere lagen'}
+ {id:'board',name:'Moederbord',group:'Basis',w:260,h:340,color:'#245b48',description:'Hoofdprint waarop componenten worden gemonteerd.',pins:0,voltage:'Meerdere lagen'},
+ ...[MAINBOARD,CORE,POWER,VISION,DISPLAY,CONNECT,SENSE,AUDIO,COOLING,EXPANSION]
 ];

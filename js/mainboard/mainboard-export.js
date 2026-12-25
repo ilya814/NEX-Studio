@@ -1,0 +1,5 @@
+import {summarizeBoard,boardFootprint} from "./mainboard-core.js";
+import {listComponentReferences} from "./mainboard-components.js";
+import {createPinMap} from "./mainboard-pins.js";
+export function buildMainboardNetlist(config,components,connections,buses=[]){const referenced=listComponentReferences(components);return {format:"NEX-NETLIST",version:1,board:summarizeBoard(config,components,connections),components:referenced.map(item=>({reference:item.reference,type:item.type,name:item.name,footprint:boardFootprint(item),pins:createPinMap(item)})),connections,buses};}
+export function exportMainboard(config,components,connections,buses=[]){const data=buildMainboardNetlist(config,components,connections,buses);const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download=(config.name||"nex-mainboard").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".nexboard.json";link.click();URL.revokeObjectURL(url);return data;}

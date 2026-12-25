@@ -1,3 +1,2 @@
-export function makeConnection(from,to){return {id:crypto.randomUUID(),from,to,color:"#58b8ff",width:2};}
-export function validateConnections(items,connections){const ids=new Set(items.map(x=>x.id));return connections.map(c=>({...c,valid:ids.has(c.from)&&ids.has(c.to)}));}
-export function getConnectionIssues(items,connections){const ids=new Set(items.map(x=>x.id));return connections.filter(c=>!ids.has(c.from)||!ids.has(c.to)).length;}
+export function makeConnection(from,to,fromPin="right",toPin="left",kind="Signal"){const colors={Signal:"#56b4f5",Power:"#e8a34b",Data:"#b18bfa",Ground:"#7ed0a4"};return{id:crypto.randomUUID(),from,to,fromPin,toPin,kind,color:colors[kind]||colors.Signal,width:kind==="Power"?3:2};}
+export function validateConnections(items,connections){const ids=new Set(items.map(item=>item.id));return connections.map(connection=>({...connection,valid:ids.has(connection.from)&&ids.has(connection.to)&&connection.from!==connection.to&&["top","right","bottom","left"].includes(connection.fromPin)&&["top","right","bottom","left"].includes(connection.toPin)}));}

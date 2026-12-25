@@ -39,11 +39,33 @@ window.nexStudio = {
   }
 };
 
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", async () => {
-    document.querySelectorAll("[data-page]").forEach(item => item.classList.toggle("active", item === button));
-    await renderPage(button.dataset.page);
-  });
+async function openPage(page) {
+  const button = document.querySelector(`[data-page="${page}"]`);
+  if (!button) {
+    showToast("Deze pagina bestaat niet: " + page);
+    return;
+  }
+  document.querySelectorAll("[data-page]").forEach(item => item.classList.toggle("active", item === button));
+  try {
+    await renderPage(page);
+  } catch (error) {
+    console.error("NEX Studio page error:", page, error);
+    showToast("Openen mislukt: " + (error?.message || "onbekende fout"));
+  }
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-page], [data-open], #start-os");
+  if (!button) return;
+  const page = button.dataset.page || button.dataset.open || (button.id === "start-os" ? "os" : "");
+  if (!page) return;
+  event.preventDefault();
+  void openPage(page);
+});
+
+window.addEventListener("nex:navigate", event => {
+  const page = event.detail?.page;
+  if (typeof page === "string") void openPage(page);
 });
 
 document.querySelector("#new-project").addEventListener("click", async () => {

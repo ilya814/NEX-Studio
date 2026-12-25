@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-core", name:"NEX Core", group:"Rekenkracht", w:86, h:72, color:"#344a70", description:"Eigen processorarchitectuur voor CPU-, GPU-, AI- en beeldverwerking.", pins:220, voltage:"0.65–1.1 V", layer:"Chips" };

@@ -31,3 +31,14 @@
 .nex-battery-protection .nex-battery-check{display:flex;align-items:center;gap:8px}
 .nex-battery-protection .nex-battery-check input{width:auto}
 #bp-validation{font-size:11px;line-height:1.55;color:#c4cadd;margin-top:8px}
+
+
+.nex-power-budget{border-top:1px solid #536b83;margin-top:16px;padding-top:12px}
+.nex-power-budget h4{font-size:12px;color:#d9ecff;margin:8px 0}
+.nex-power-budget input{width:100%;box-sizing:border-box}
+.nex-power-budget-table{display:grid;gap:7px;margin:10px 0}
+.pb-load-row{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:8px;border:1px solid #35495b;border-radius:8px;background:#202d3b}
+.pb-load-row>b{grid-column:1/-1;color:#e4f2ff;font-size:11px}
+.pb-load-row label{font-size:10px;color:#aebdcb;margin:2px 0}
+.pb-load-row input{margin-top:4px;min-width:0}
+#pb-validation{font-size:11px;line-height:1.55;color:#c4cadd;margin-top:8px}

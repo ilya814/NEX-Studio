@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-vision", name:"NEX Vision", group:"Camera", w:64, h:58, color:"#34384b", description:"Beeldsignaalverwerking en camera-interface voor alle camerasensoren.", pins:48, voltage:"1.8–2.8 V", layer:"Chips" };

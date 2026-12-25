@@ -1,7 +1,7 @@
 {
   "name": "NEX Studio",
   "short_name": "NEX Studio",
-  "description": "Ontwerp je eigen smartphone",
+  "description": "Ontwerp je smartphone en eigen OS",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#11111b",

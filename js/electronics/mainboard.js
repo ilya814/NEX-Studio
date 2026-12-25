@@ -1,0 +1,1 @@
+export const MODULE = { id:"mainboard", name:"NEX Mainboard", group:"Basis", w:300, h:390, color:"#1e604d", description:"De meerlagige hoofdprint waarop alle NEX-modules worden gemonteerd.", pins:0, voltage:"Meerdere spanningsrails", layer:"PCB" };

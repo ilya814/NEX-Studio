@@ -42,7 +42,7 @@ module nex_cpu_datapath (
     logic signed [15:0] immediate;
     logic signed [25:0] displacement;
     logic reg_write, use_immediate, move;
-    logic [3:0] alu_operation;
+    logic [3:0] alu_operation;\n    logic [3:0] selected_alu_operation;\n    import nex_isa_pkg::*;
     logic [63:0] register_data_a, register_data_b;
     logic [63:0] alu_input_b;
     logic [63:0] ignored_effective_address;
@@ -88,14 +88,14 @@ module nex_cpu_datapath (
                             register_data_b : 64'd0;
         alu_input_b = use_immediate ?
                       {{48{immediate[15]}}, immediate} : register_data_b;
-        if (move) alu_input_b = 64'd0;
+        if (move) alu_input_b = 64'd0;\n        selected_alu_operation = alu_operation;\n        if (decoded_opcode == NEX_OP_BEQ || decoded_opcode == NEX_OP_BNE)\n            selected_alu_operation = 4'd7;
         operand_b = alu_input_b;
     end
 
     nex_alu alu (
         .a(register_data_a),
         .b(alu_input_b),
-        .operation(alu_operation),
+        .operation(selected_alu_operation),
         .result(alu_result),
         .zero(alu_zero),
         .negative(alu_negative),

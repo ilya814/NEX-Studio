@@ -6,3 +6,18 @@
 .nex-soc-panel{border:1px solid #62538d;background:linear-gradient(145deg,#211d35,#171a27 58%);border-radius:12px;padding:12px;margin:0 0 18px}.nex-soc-panel h3{margin:0 0 8px!important;color:#e8ddff}.nex-soc-panel h4{font-size:11px;color:#c9b9f1;margin:13px 0 7px}.nex-soc-summary,.nex-soc-registers{display:grid;grid-template-columns:1fr 1fr;gap:7px}.nex-soc-summary>div,.nex-soc-registers>div,.nex-soc-instructions>div{background:#242238;border:1px solid #403958;border-radius:8px;padding:8px;min-width:0}.nex-soc-summary small,.nex-soc-registers small,.nex-soc-instructions small{display:block;color:#aeb5c8;font-size:10px;margin-bottom:4px}.nex-soc-summary b,.nex-soc-registers b,.nex-soc-instructions b{display:block;color:#f0edfa;font-size:11px;overflow-wrap:anywhere}.nex-soc-instructions{display:grid;gap:6px}.nex-soc-instructions small{margin:4px 0 0}.nex-soc-panel #nex-soc-status{font-size:11px;line-height:1.5;color:#c4cadd}.nex-soc-panel button{width:100%;margin-top:7px}
 
 .nex-soc-formats{display:grid;gap:7px}.nex-soc-formats>div{background:#242238;border:1px solid #403958;border-radius:8px;padding:8px}.nex-soc-formats b,.nex-soc-formats small{display:block}.nex-soc-formats b{font-size:11px;color:#f0edfa}.nex-soc-formats small{font-size:10px;color:#b9b4ce;margin-top:4px;overflow-wrap:anywhere}.nex-soc-opcode-wrap{max-height:300px;overflow:auto;border:1px solid #403958;border-radius:8px}.nex-soc-opcode-table{width:100%;border-collapse:collapse;font-size:10px;color:#e9e6f4}.nex-soc-opcode-table th,.nex-soc-opcode-table td{text-align:left;padding:7px;border-bottom:1px solid #38334b;vertical-align:top}.nex-soc-opcode-table th{position:sticky;top:0;background:#29243c;color:#cbbcf0}.nex-soc-opcode-table code{font-family:monospace;color:#d4c2ff}.nex-soc-opcode-table td:nth-child(4){min-width:120px}
+
+
+/* NEX Phone battery design panel */
+.nex-battery-designer{margin:18px 0;padding:12px;border:1px solid #536b83;border-radius:12px;background:linear-gradient(145deg,#1c2935,#171d29)}
+.nex-battery-designer h3{margin:0 0 8px;color:#d9ecff}
+.nex-battery-designer .inspector-grid{margin:10px 0}
+.nex-battery-designer .inspector-grid input{width:100%;min-width:0}
+.nex-battery-results{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+.nex-battery-results>div{padding:9px;border:1px solid #35495b;border-radius:8px;background:#202d3b;min-width:0}
+.nex-battery-results small,.nex-battery-results b{display:block;overflow-wrap:anywhere}
+.nex-battery-results small{font-size:10px;color:#aebdcb;margin-bottom:4px}
+.nex-battery-results b{font-size:12px;color:#e4f2ff}
+.nex-battery-check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:11px;color:#d4deea}
+.nex-battery-check input{width:auto}
+#battery-validation{font-size:11px;line-height:1.55;color:#c4cadd;margin-top:8px}

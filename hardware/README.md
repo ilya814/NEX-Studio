@@ -1,47 +1,66 @@
 # NEX-64 RTL hardware blocks
 
-Status: early RTL implementation, not yet simulated or synthesized. These files do not represent a fabricated or physically validated processor.
+Status: early RTL implementation. No HDL compiler, simulator or synthesis tool was available in the work session, so the RTL has not been compiled, simulated or synthesized. These files do not represent fabricated or physically validated silicon.
 
 ## Implemented RTL
 
 | File | Function | Current status |
 |---|---|---|
-| nex_isa_pkg.sv | Opcode constants, architectural widths, sign extension | Draft 0.3 |
-| nex_alu.sv | 64-bit arithmetic, logic and shifts | RTL present; verification pending |
-| nex_register_file.sv | 32 x 64-bit GPRs, two combinational read ports, one synchronous write port; R0 hardwired zero | RTL present; testbench present, not run |
+| nex_isa_pkg.sv | Opcode constants, architectural widths, sign extension | ISA draft 0.3 |
+| nex_alu.sv | 64-bit arithmetic, logic, shifts and compare operation | RTL present; verification pending |
+| nex_register_file.sv | 32 x 64-bit GPRs, two combinational read ports, one synchronous write port; R0 hardwired zero | RTL present; testbench written, not run |
 | nex_decoder.sv | Initial opcode/control decoder | Partial; SYSTEM and full funct contract pending |
 | nex_address_unit.sv | PC+4, effective address and relative branch target | RTL present; verification pending |
+| nex_cpu_datapath.sv | Decoder, register-file, ALU and address-unit integration slice | RTL present; external writeback and memory interfaces; verification pending |
+| nex_pipeline_control.sv | Load-use interlock, EX forwarding selectors, redirect/exception flush controls | RTL present; not yet connected to pipeline registers or tested |
 | tb_nex_register_file.sv | Basic register-file testbench | Written; simulation result not yet known |
 
-## Decoder limitations
+## Datapath correction
 
-The decoder currently recognizes MUL and DIV and exposes separate control signals, but the multiply/divide execution units are not implemented. MOVE is exposed as its own control signal and requires a datapath selection path in the future CPU top-level. SYSTEM remains illegal until its suboperation encoding is specified. The R-format funct field is still reserved by ISA draft 0.3.
+The BEQ/BNE datapath now compares the two register-file operands. The signed 16-bit immediate is not used as the compare operand; the branch displacement remains dedicated to branch-target generation. This corrects the earlier operand-selection mistake in the integration slice.
+
+## Pipeline control behavior
+
+- Load-use dependency: stalls PC and IF/ID and flushes the instruction entering ID/EX.
+- Redirect or exception redirect: flushes IF/ID and ID/EX.
+- Forwarding priority: EX/MEM before MEM/WB.
+- EX/MEM forwarding is suppressed for loads because load data is not ready in that stage.
+- Forwarding selectors are 00 = register file, 10 = EX/MEM, 01 = MEM/WB.
+- This module only generates control signals. The CPU top-level must provide correct source-register IDs/use flags and implement the forwarding data muxes and pipeline registers.
+
+## Known limitations
+
+The decoder currently recognizes MUL and DIV and exposes separate control signals, but multiply/divide execution units are not implemented. The R-format funct field remains provisional/reserved by ISA draft 0.3. SYSTEM remains illegal until its suboperation encoding is specified. The datapath is an integration slice, not a complete pipelined CPU. CALL link-register writeback, RET/branch PC selection, memory response timing, precise exceptions and complete writeback selection remain unfinished.
 
 ## Missing before a complete CPU
 
 - CPU top-level connecting fetch, decode, execute, memory and writeback.
 - Instruction fetch interface and instruction memory.
 - Data memory controller and defined bus protocol.
-- Register/ALU operand muxes and writeback selection.
-- Pipeline hazard detection, forwarding, stalls and flushes.
+- Pipeline registers and forwarding data muxes.
+- Integration of nex_pipeline_control with actual pipeline state.
 - Branch/jump PC control and CALL link-register writeback.
-- Load/store alignment exception propagation.
+- Load/store alignment exception propagation and exception sequencing.
 - Multiply and divide execution units.
 - Privilege checks, interrupt and trap controller, SYSTEM instructions.
-- Shared control-signal package and complete ISA encoding contract.
+- Complete ISA encoding contract, ABI and architectural state definitions.
 - Automated simulation, lint, synthesis and formal verification.
 
-## Testbench
+## Test status
 
-A basic register-file testbench is provided in tb_nex_register_file.sv. It checks an ordinary register write/read, R0 read-as-zero, ignored writes to R0 and access to R31. It has not been executed in a simulator in this work session. Do not treat the test as a passing verification result until a simulator run confirms it.
+A basic register-file testbench is provided in tb_nex_register_file.sv. It checks an ordinary register write/read, R0 read-as-zero, ignored writes to R0 and access to R31. It has not been executed. No passing verification result is claimed for any RTL block.
 
 ## Compile dependency order
+
+Compile design files in this order, then select the desired testbench/top-level:
 
 1. nex_isa_pkg.sv
 2. nex_alu.sv
 3. nex_register_file.sv
 4. nex_decoder.sv
 5. nex_address_unit.sv
-6. tb_nex_register_file.sv as the testbench top
+6. nex_cpu_datapath.sv
+7. nex_pipeline_control.sv
+8. tb_nex_register_file.sv as a testbench top (when testing the register file)
 
-This is a modular foundation, not a finished SoC or phone processor.
+This is a modular engineering foundation, not a finished SoC or phone processor.

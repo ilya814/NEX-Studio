@@ -5,15 +5,27 @@ Project: NEX original smartphone
 Processor platform: NEX-64 (in development)
 
 ## Design principle
-
 The NEX Phone is an original smartphone design. Its processor, mainboard, power system, firmware and device architecture are designed as NEX components. No existing single-board computer or smartphone mainboard is used as the device's core.
 
-## Top-level hardware blocks
+## Approved product requirement: display size
+The target display diagonal is **6.6 inches**, matching the full-rectangle screen size of the Samsung Galaxy A35 5G. The Galaxy A35 reference specification is 1080 × 2340 pixels, Super AMOLED and up to 120 Hz. These are recorded as target specifications for NEX Phone, not as a selected or electrically compatible panel. The A35's rounded-corner measurement is 6.4 inches; its actual visible area is smaller because of the corners and camera opening. Source: Samsung official specifications: https://www.samsung.com/uk/smartphones/galaxy-a/galaxy-a35-5g-awesome-lemon-128gb-sm-a356bzybeub/
 
+**NEX display target (draft):**
+- Diagonal: 6.6 inches (full rectangle)
+- Resolution target: 1080 × 2340 (FHD+)
+- Panel technology target: AMOLED
+- Refresh-rate target: up to 120 Hz
+- Touch: integrated capacitive touch, exact controller TBD
+- Aspect ratio reference: 19.5:9
+- Physical panel dimensions, active area, connector, interface, voltage and timing: TBD pending a real panel datasheet
+
+The Galaxy A35 is a size/specification reference only. NEX Phone will have its own enclosure, board, electronics and software.
+
+## Top-level hardware blocks
 1. **NEX-SoC** — the original 64-bit application processor being designed in this project.
 2. **Memory subsystem** — RAM interface and storage controller; exact memory technology and capacities remain to be selected.
 3. **Power management** — battery input, charging, protection, voltage regulation and power sequencing.
-4. **Display subsystem** — display panel interface, touch controller and display power.
+4. **Display subsystem** — 6.6-inch target panel, display interface, touch controller and display power.
 5. **Cellular subsystem** — cellular radio, RF front end, antennas, SIM/eSIM interface and baseband functions. This is a separate design track and must meet applicable cellular standards and certification requirements.
 6. **Wireless connectivity** — Wi-Fi, Bluetooth, GNSS and their RF/antenna paths.
 7. **Camera subsystem** — camera sensors, image data interfaces and camera power.
@@ -24,14 +36,12 @@ The NEX Phone is an original smartphone design. Its processor, mainboard, power 
 12. **Mechanical design** — enclosure, buttons, speaker openings, camera openings, thermal path and antenna clearances.
 
 ## Initial engineering constraints
-
 - The NEX-SoC is not yet a completed or validated silicon chip. Phone integration depends on a working and verified processor implementation.
 - No component is considered electrically compatible until its voltage, interface, timing, pinout, power demand and physical footprint have been checked against its datasheet.
 - The cellular subsystem cannot be treated as a simple software feature. RF design, protocol implementation, regulatory approval and carrier/network compatibility are required for a real phone.
 - The design files in this repository describe and develop the hardware. They do not by themselves prove that a physical board works.
 
 ## Build order
-
 1. Freeze phone-level requirements and block diagram.
 2. Define the NEX mainboard interfaces and power domains.
 3. Complete and verify the NEX-SoC RTL.
@@ -42,5 +52,4 @@ The NEX Phone is an original smartphone design. Its processor, mainboard, power 
 8. Prepare manufacturing and required regulatory certifications.
 
 ## Open requirements
-
-The following are intentionally not guessed yet: display size/resolution, battery capacity, RAM and storage capacity, camera configuration, cellular generations/bands, dimensions, thickness, target cost and operating-system feature set.
+Battery capacity, RAM and storage capacity, camera configuration, cellular generations/bands, body dimensions, thickness, target cost and operating-system feature set remain open. The display's physical panel model and interface are also not yet selected.

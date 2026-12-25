@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-connect", name:"NEX Connect", group:"Connectiviteit", w:74, h:54, color:"#365e72", description:"Mobiele modem, Wi-Fi, Bluetooth, GNSS en NFC-connectiviteit.", pins:96, voltage:"0.8–3.3 V", layer:"Chips" };

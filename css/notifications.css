@@ -1,0 +1,1 @@
+.toast-area{position:fixed;right:14px;bottom:14px;z-index:2000;display:grid;gap:8px;width:min(340px,calc(100vw - 28px))}.toast{padding:12px 14px;color:white;background:#29283b;border:1px solid #6555a5;border-radius:10px;box-shadow:0 8px 24px #0005}

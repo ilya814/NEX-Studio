@@ -1,0 +1,1 @@
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.tool-button.active{background:var(--accent);border-color:var(--accent)}.tool-button:disabled{opacity:.45;cursor:not-allowed}

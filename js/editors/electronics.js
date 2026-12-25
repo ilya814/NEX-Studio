@@ -9,6 +9,8 @@ import { validateMainboard } from "../mainboard/mainboard-validation.js";
 import { POWER_RAILS } from "../mainboard/mainboard-power.js";
 import { saveMainboard, readMainboard } from "../mainboard/mainboard-storage.js";
 import { exportMainboard } from "../mainboard/mainboard-export.js";
+import { addPinDefinition, normalizePinDefinitions, validatePinDefinitions, PIN_ELECTRICAL_TYPES } from "../mainboard/mainboard-pin-manager.js";
+import { createSchematicNet, buildSchematicDocument, validateSchematic, exportSchematic } from "../mainboard/mainboard-schematic.js";
 
 const BOARD = { width: 900, height: 620 };
 const LAYERS = ["PCB", "Chips", "Connectors", "Mechanisch"];
@@ -18,6 +20,8 @@ export function render(container) {
   let connections = [...(currentProject()?.data?.connections || [])];
   let mainboardConfig = normalizeMainboard(readMainboard(currentProject()) || currentProject()?.data?.mainboardConfig || createMainboard());
   let buses = [...(currentProject()?.data?.mainboardBuses || [])];
+  let pinDefinitions = normalizePinDefinitions(currentProject()?.data?.mainboardPinDefinitions || {});
+  let schematicNets = [...(currentProject()?.data?.mainboardSchematicNets || [])];
   let selected = null, drag = null, category = "Alles", query = "";
   let layerFilter = "Alles", activeLayer = "Chips", wireMode = false, wireStart = null;
   let snap = true, showPins = true;
@@ -76,13 +80,44 @@ export function render(container) {
           <div class="mainboard-bus-tools"><h3>Databussen</h3><label>Bus-type</label><select id="mb-bus-type"></select><label>Verbinden met onderdeel</label><select id="mb-bus-target"></select><button class="tool-button" id="mb-add-bus">Bus toevoegen vanaf selectie</button><div id="mb-bus-list"></div></div>
           <div class="mainboard-power-tools"><h3>Voedingscontrole</h3><label>Voedingsrail</label><select id="mb-rail"></select><label>Ontworpen spanning (V)</label><input id="mb-rail-voltage" type="number" step="0.01" value="1.8"><button class="tool-button" id="mb-check-power">Controleer voedingsrail</button><p id="mb-power-result">Nog niet gecontroleerd</p></div>
           <button class="tool-button" id="mb-validate">Volledige moederbordcontrole</button><button class="tool-button primary" id="mb-export">Exporteer NEX netlist</button><p id="mb-validation-result" aria-live="polite">Moederbord nog niet gecontroleerd.</p>
+          <div class="mainboard-pin-manager">
+            <h3>Pin Manager — echte pinbezetting</h3>
+            <p class="mb-note">Leg per component de pinnummers, signaalnamen, elektrische richting en spanning vast. De standaard vier canvas-aansluitpunten zijn alleen visuele ankers.</p>
+            <label>Component</label><select id="mb-pin-component"></select>
+            <div id="mb-pin-list" class="mb-pin-list"></div>
+            <div class="mb-pin-form">
+              <label>Pinnummer</label><input id="mb-pin-number" type="number" min="1" step="1" value="1">
+              <label>Signaalnaam</label><input id="mb-pin-name" maxlength="40" placeholder="bijv. VDD_CORE">
+              <label>Elektrisch type</label><select id="mb-pin-type">${PIN_ELECTRICAL_TYPES.map(type=>"<option value=\\""+type+"\\">"+type+"</option>").join("")}</select>
+              <label>Spanning (V)</label><input id="mb-pin-voltage" maxlength="20" placeholder="bijv. 1.8">
+              <label>Functie / bus</label><input id="mb-pin-signal" maxlength="50" placeholder="bijv. I2C_SCL">
+              <button class="tool-button" id="mb-pin-add">Pin toevoegen</button>
+            </div>
+            <p id="mb-pin-status" aria-live="polite">Nog geen pin geselecteerd.</p>
+            <button class="tool-button" id="mb-pin-check">Controleer pinbezetting</button>
+          </div>
+          <div class="mainboard-schematic">
+            <h3>Schematic Editor — elektrische netten</h3>
+            <p class="mb-note">Maak verbindingen tussen gedefinieerde componentpinnen. Een net wordt opgeslagen als schema-data; dit is nog geen SPICE-simulatie of gevalideerde elektrische PCB.</p>
+            <label>Van component</label><select id="mb-net-from"></select>
+            <label>Van pin</label><select id="mb-net-from-pin"></select>
+            <label>Naar component</label><select id="mb-net-to"></select>
+            <label>Naar pin</label><select id="mb-net-to-pin"></select>
+            <label>Netnaam</label><input id="mb-net-name" maxlength="50" placeholder="bijv. I2C1_SCL">
+            <label>Nettype</label><select id="mb-net-kind"><option>Signal</option><option>Power</option><option>Data</option><option>Ground</option></select>
+            <button class="tool-button" id="mb-net-add">Verbinding aan schema toevoegen</button>
+            <div id="mb-net-list" class="mb-pin-list"></div>
+            <button class="tool-button" id="mb-schematic-check">Controleer schema</button>
+            <button class="tool-button primary" id="mb-schematic-export">Exporteer schema JSON</button>
+            <p id="mb-schematic-status" aria-live="polite">Nog geen schema-controle uitgevoerd.</p>
+          </div>
         </div></div>
       </aside>
     </div>`);
 
   const board = container.querySelector("#board"), catalog = container.querySelector("#catalog");
   const el = id => container.querySelector("#" + id);
-  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses });
+  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets });
   function syncMainboardFields() {
     for (const [id,key] of [["mb-name","name"],["mb-width","width"],["mb-height","height"],["mb-layers","layers"],["mb-thickness","thickness"],["mb-substrate","substrate"],["mb-logic","logicVoltage"],["mb-input","inputVoltage"]]) el(id).value = mainboardConfig[key];
   }
@@ -282,6 +317,33 @@ export function render(container) {
     el("mb-validation-result").innerHTML="<b>"+(result.valid?"Geen blokkerende fouten":"Controle gevonden")+"</b> · "+result.errors+" fouten · "+result.warnings+" waarschuwingen"+(result.issues.length?"<ul>"+result.issues.map(issue=>"<li class=\"mb-"+issue.level+"\">"+esc(issue.message)+"</li>").join("")+"</ul>":"");
   });
   el("mb-export").addEventListener("click",()=>{mainboardConfig=normalizeMainboard(mainboardConfig);exportMainboard(mainboardConfig,items,connections,buses);notify("NEX netlist geëxporteerd als JSON.");});
+  function refreshPinManager(){
+    const componentSelect=el("mb-pin-component"),old=componentSelect.value||selected;
+    componentSelect.innerHTML=items.map(item=>"<option value=\\""+item.id+"\\">"+esc(item.name)+"</option>").join("");
+    if(items.some(item=>item.id===old))componentSelect.value=old;
+    const componentId=componentSelect.value,pins=pinDefinitions[componentId]||[];
+    el("mb-pin-list").innerHTML=pins.length?pins.map(pin=>"<div class=\\"mb-pin-row\\"><span><b>"+pin.number+". "+esc(pin.name)+"</b><small>"+esc(pin.type)+" · "+esc(pin.voltage||"geen spanning")+" · "+esc(pin.signal||"geen signaal")+"</small></span><button type=\\"button\\" data-delete-pin=\\""+pin.id+"\\">×</button></div>").join(""):"<small>Geen pinnen gedefinieerd voor dit component.</small>";
+    refreshNetSelectors();
+  }
+  function refreshNetSelectors(){
+    for(const id of ["mb-net-from","mb-net-to"]){const select=el(id),old=select.value||el("mb-pin-component").value;select.innerHTML=items.map(item=>"<option value=\\""+item.id+"\\">"+esc(item.name)+"</option>").join("");if(items.some(item=>item.id===old))select.value=old;}
+    for(const [id,componentSelect] of [["mb-net-from-pin","mb-net-from"],["mb-net-to-pin","mb-net-to"]]){
+      const select=el(id),pins=pinDefinitions[el(componentSelect).value]||[];select.innerHTML=pins.map(pin=>"<option value=\\""+pin.id+"\\">"+pin.number+" · "+esc(pin.name)+"</option>").join("");
+    }
+    el("mb-net-list").innerHTML=schematicNets.length?schematicNets.map(net=>{const a=items.find(item=>item.id===net.fromComponent),b=items.find(item=>item.id===net.toComponent),pa=(pinDefinitions[net.fromComponent]||[]).find(pin=>pin.id===net.fromPin),pb=(pinDefinitions[net.toComponent]||[]).find(pin=>pin.id===net.toPin);return "<div class=\\"mb-pin-row\\"><span><b>"+esc(net.name)+" · "+esc(net.kind)+"</b><small>"+esc(a?.name||"Ontbreekt")+"."+esc(pa?.name||"Pin?")+" ↔ "+esc(b?.name||"Ontbreekt")+"."+esc(pb?.name||"Pin?")+"</small></span><button type=\\"button\\" data-delete-net=\\""+net.id+"\\">×</button></div>";}).join(""):"<small>Nog geen schema-netten.</small>";
+  }
+  el("mb-pin-component").addEventListener("change",refreshPinManager);
+  el("mb-pin-add").addEventListener("click",()=>{
+    const componentId=el("mb-pin-component").value;if(!componentId)return;
+    try{addPinDefinition(pinDefinitions,componentId,{number:el("mb-pin-number").value,name:el("mb-pin-name").value,type:el("mb-pin-type").value,voltage:el("mb-pin-voltage").value,signal:el("mb-pin-signal").value});save();refreshPinManager();el("mb-pin-status").textContent="Pin toegevoegd en opgeslagen.";el("mb-pin-number").value=String((pinDefinitions[componentId]||[]).length+1);el("mb-pin-name").value="";el("mb-pin-voltage").value="";el("mb-pin-signal").value="";}catch(error){el("mb-pin-status").textContent=error.message;}
+  });
+  el("mb-pin-list").addEventListener("click",event=>{const button=event.target.closest("[data-delete-pin]");if(!button)return;const componentId=el("mb-pin-component").value;pinDefinitions[componentId]=(pinDefinitions[componentId]||[]).filter(pin=>pin.id!==button.dataset.deletePin);schematicNets=schematicNets.filter(net=>!(net.fromComponent===componentId&&net.fromPin===button.dataset.deletePin)&&!(net.toComponent===componentId&&net.toPin===button.dataset.deletePin));save();refreshPinManager();});
+  el("mb-pin-check").addEventListener("click",()=>{const issues=validatePinDefinitions(items,pinDefinitions);el("mb-pin-status").textContent=issues.length?issues.length+" aandachtspunt(en): "+issues.slice(0,5).map(issue=>issue.message).join(" · "):"Pinbezetting gecontroleerd: geen ontbrekende pinvelden of dubbele pinnummers.";});
+  el("mb-net-from").addEventListener("change",refreshNetSelectors);el("mb-net-to").addEventListener("change",refreshNetSelectors);
+  el("mb-net-add").addEventListener("click",()=>{const from=el("mb-net-from").value,to=el("mb-net-to").value,fromPin=el("mb-net-from-pin").value,toPin=el("mb-net-to-pin").value;if(!fromPin||!toPin)return notify("Definieer eerst pinnen voor beide componenten.");if(from===to&&fromPin===toPin)return notify("Een pin kan niet met zichzelf worden verbonden.");const name=el("mb-net-name").value.trim()||"NET_"+(schematicNets.length+1);schematicNets.push(createSchematicNet({name,fromComponent:from,fromPin,toComponent:to,toPin,kind:el("mb-net-kind").value}));save();refreshNetSelectors();el("mb-schematic-status").textContent="Schema-net "+name+" toegevoegd.";});
+  el("mb-net-list").addEventListener("click",event=>{const button=event.target.closest("[data-delete-net]");if(!button)return;schematicNets=schematicNets.filter(net=>net.id!==button.dataset.deleteNet);save();refreshNetSelectors();});
+  el("mb-schematic-check").addEventListener("click",()=>{const issues=validateSchematic(items,pinDefinitions,schematicNets);el("mb-schematic-status").textContent=issues.length?issues.length+" fout(en): "+issues.map(issue=>issue.message).join(" · "):"Schema-controle geslaagd: "+schematicNets.length+" net(ten), alle component- en pinverwijzingen bestaan.";});
+  el("mb-schematic-export").addEventListener("click",()=>{const doc=buildSchematicDocument(items,pinDefinitions,schematicNets);exportSchematic(doc);notify("NEX-MB01 schema geëxporteerd.");});
   el("check-circuit").addEventListener("click", () => {
     const results = validateConnections(items, connections);
     const invalid = results.filter(result => !result.valid).length;
@@ -297,5 +359,5 @@ export function render(container) {
     el("electronics-status").textContent = "Circuitcontrole voltooid. Dit is een ontwerpcontrole, geen elektrische simulatie.";
   });
 
-  syncMainboardFields(); refreshBusTools(); drawCatalog(); draw(); save();
+  syncMainboardFields(); refreshBusTools(); refreshPinManager(); drawCatalog(); draw(); save();
 }

@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-audio", name:"NEX Audio", group:"Audio", w:64, h:48, color:"#494d5c", description:"Audio-DSP, microfoons, luidsprekers en ruisonderdrukking.", pins:40, voltage:"1.8–5 V", layer:"Chips" };

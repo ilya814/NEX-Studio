@@ -186,7 +186,7 @@ export function render(container) {
               <label class="nex-battery-check"><input id="bp-reverse" type="checkbox"> Omgekeerd plaatsen mechanisch onmogelijk</label>
               <label class="nex-battery-check"><input id="bp-removable" type="checkbox"> Vervangbaar zonder moederbord te demonteren</label>
               <label class="nex-battery-check"><input id="bp-hotswap" type="checkbox"> Hot-swap vereist (extra power-continuity-ontwerp nodig)</label>
-              <label class="nex-battery-check"><input id="bp-save" type="button" value="Sla beveiligingsontwerp op"></label>
+              <button class="tool-button primary" id="bp-save">Sla beveiligingsontwerp op</button>
               <button class="tool-button" id="bp-validate">Controleer beveiliging & connector</button>
               <div id="bp-validation" aria-live="polite">Nog niet gecontroleerd.</div>
             </div>

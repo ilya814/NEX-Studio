@@ -13,6 +13,7 @@ import { addPinDefinition, normalizePinDefinitions, validatePinDefinitions, PIN_
 import { createSchematicNet, buildSchematicDocument, validateSchematic, exportSchematic } from "../mainboard/mainboard-schematic.js";
 import { createNexSocArchitecture, validateNexSocArchitecture } from "../soc/nex-soc-architecture.js";
 import { createBatteryDesign, calculateBatteryDesign, validateBatteryDesign } from "../phone/battery-design.js";
+import { createBatteryProtection, validateBatteryProtection } from "../phone/battery-protection.js";
 
 const BOARD = { width: 900, height: 620 };
 const LAYERS = ["PCB", "Chips", "Connectors", "Mechanisch"];
@@ -26,6 +27,7 @@ export function render(container) {
   let schematicNets = [...(currentProject()?.data?.mainboardSchematicNets || [])];
   let nexSocArchitecture = createNexSocArchitecture(currentProject()?.data?.nexSocArchitecture || {});
   let batteryDesign = createBatteryDesign(currentProject()?.data?.batteryDesign || {});
+  let batteryProtection = createBatteryProtection(currentProject()?.data?.batteryProtection || {});
   let selected = null, drag = null, category = "Alles", query = "";
   let layerFilter = "Alles", activeLayer = "Chips", wireMode = false, wireStart = null;
   let snap = true, showPins = true;
@@ -158,6 +160,36 @@ export function render(container) {
             <button class="tool-button primary" id="battery-save">Batterijontwerp opslaan</button>
             <button class="tool-button" id="battery-validate">Controleer batterijontwerp</button>
             <div id="battery-validation" aria-live="polite">Nog niet gecontroleerd.</div>
+            <div class="nex-battery-protection">
+              <h4>Battery Protection & Connector Designer</h4>
+              <p class="mb-note">Leg de packbeveiliging, temperatuurbewaking en mechanische batterijconnector vast. Vul grenswaarden uitsluitend in op basis van gekozen component- en cel-datasheets.</p>
+              <div class="inspector-grid">
+                <div><label>Protection-IC / onderdeelnummer</label><input id="bp-protector" placeholder="TBD — datasheet vereist"></div>
+                <div><label>Cell monitor / architectuur</label><input id="bp-monitor" placeholder="TBD"></div>
+                <div><label>Overvoltage per cel (V)</label><input id="bp-ov" type="number" step="0.001" placeholder="Datasheet"></div>
+                <div><label>Undervoltage per cel (V)</label><input id="bp-uv" type="number" step="0.001" placeholder="Datasheet"></div>
+                <div><label>Pack overcurrentlimiet (A)</label><input id="bp-oc" type="number" step="0.1" placeholder="TBD"></div>
+                <div><label>Temperatuursensoren</label><input id="bp-sensors" type="number" min="1" max="8" step="1"></div>
+                <div><label>Laadtemperatuur min (°C)</label><input id="bp-charge-min" type="number" step="1"></div>
+                <div><label>Laadtemperatuur max (°C)</label><input id="bp-charge-max" type="number" step="1"></div>
+                <div><label>Ontlaadtemperatuur min (°C)</label><input id="bp-discharge-min" type="number" step="1"></div>
+                <div><label>Ontlaadtemperatuur max (°C)</label><input id="bp-discharge-max" type="number" step="1"></div>
+                <div><label>Connector onderdeelnummer</label><input id="bp-connector" placeholder="Nog niet geselecteerd"></div>
+                <div><label>Connector continue stroom (A)</label><input id="bp-connector-current" type="number" step="0.1"></div>
+                <div><label>Aantal connectorcontacten</label><input id="bp-contact-count" type="number" min="2" step="1"></div>
+                <div><label>Fuel gauge onderdeelnummer</label><input id="bp-gauge" placeholder="Optioneel / TBD"></div>
+              </div>
+              <label>Pack-identificatie</label><select id="bp-pack-id"><option value="TBD">Nog te bepalen</option><option value="resistor-id">ID-weerstand</option><option value="one-wire">1-Wire identificatie</option><option value="i2c">I²C fuel gauge / pack data</option><option value="mechanical-only">Mechanische codering (geen elektronisch ID)</option></select>
+              <label class="nex-battery-check"><input id="bp-short" type="checkbox"> Onafhankelijke kortsluitbeveiliging aanwezig</label>
+              <label class="nex-battery-check"><input id="bp-keyed" type="checkbox"> Mechanisch gecodeerde connector</label>
+              <label class="nex-battery-check"><input id="bp-recessed" type="checkbox"> Verzonken / beschermde contacten</label>
+              <label class="nex-battery-check"><input id="bp-reverse" type="checkbox"> Omgekeerd plaatsen mechanisch onmogelijk</label>
+              <label class="nex-battery-check"><input id="bp-removable" type="checkbox"> Vervangbaar zonder moederbord te demonteren</label>
+              <label class="nex-battery-check"><input id="bp-hotswap" type="checkbox"> Hot-swap vereist (extra power-continuity-ontwerp nodig)</label>
+              <label class="nex-battery-check"><input id="bp-save" type="button" value="Sla beveiligingsontwerp op"></label>
+              <button class="tool-button" id="bp-validate">Controleer beveiliging & connector</button>
+              <div id="bp-validation" aria-live="polite">Nog niet gecontroleerd.</div>
+            </div>
           </section>
         </div></div>
       </aside>
@@ -165,7 +197,7 @@ export function render(container) {
 
   const board = container.querySelector("#board"), catalog = container.querySelector("#catalog");
   const el = id => container.querySelector("#" + id);
-  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets, nexSocArchitecture, batteryDesign });
+  const save = () => changed({ electronics: items, connections, mainboardConfig, mainboardBuses: buses, mainboardPinDefinitions: pinDefinitions, mainboardSchematicNets: schematicNets, nexSocArchitecture, batteryDesign, batteryProtection });
   function syncMainboardFields() {
     for (const [id,key] of [["mb-name","name"],["mb-width","width"],["mb-height","height"],["mb-layers","layers"],["mb-thickness","thickness"],["mb-substrate","substrate"],["mb-logic","logicVoltage"],["mb-input","inputVoltage"]]) el(id).value = mainboardConfig[key];
   }
@@ -441,6 +473,25 @@ export function render(container) {
   for (const [id] of batteryFields) el(id).addEventListener("input",()=>{readBatteryFields();renderBatteryResults();});
   el("bat-removable").addEventListener("change",readBatteryFields);
   el("bat-poweroff").addEventListener("change",readBatteryFields);
+  const protectionFields = [["bp-protector","protectorPartNumber"],["bp-monitor","cellMonitor"],["bp-ov","overVoltagePerCell"],["bp-uv","underVoltagePerCell"],["bp-oc","overCurrentLimitA"],["bp-sensors","temperatureSensorCount"],["bp-charge-min","chargeTempMinC"],["bp-charge-max","chargeTempMaxC"],["bp-discharge-min","dischargeTempMinC"],["bp-discharge-max","dischargeTempMaxC"],["bp-connector","connectorPartNumber"],["bp-connector-current","connectorContinuousCurrentA"],["bp-contact-count","connectorContactCount"],["bp-gauge","fuelGaugePartNumber"]];
+  const protectionChecks = [["bp-short","shortCircuitProtection"],["bp-keyed","keyedConnector"],["bp-recessed","recessedContacts"],["bp-reverse","reverseInsertionProtection"],["bp-removable","replaceableWithoutBoardRemoval"],["bp-hotswap","hotSwap"]];
+  function syncBatteryProtection(){
+    for(const [id,key] of protectionFields)el(id).value=batteryProtection[key]??"";
+    for(const [id,key] of protectionChecks)el(id).checked=batteryProtection[key];
+    el("bp-pack-id").value=batteryProtection.packIdentification;
+  }
+  function readBatteryProtection(){
+    const next={};
+    for(const [id,key] of protectionFields)next[key]=el(id).value===""?null:(["protectorPartNumber","cellMonitor","connectorPartNumber","fuelGaugePartNumber"].includes(key)?el(id).value:Number(el(id).value));
+    for(const [id,key] of protectionChecks)next[key]=el(id).checked;
+    next.packIdentification=el("bp-pack-id").value;
+    batteryProtection=createBatteryProtection({...batteryProtection,...next});
+  }
+  el("bp-save").addEventListener("click",()=>{readBatteryProtection();save();el("bp-validation").textContent="Battery protection- en connectorontwerp opgeslagen in dit project.";});
+  el("bp-validate").addEventListener("click",()=>{readBatteryFields();readBatteryProtection();const battery=calculateBatteryDesign(batteryDesign);const issues=validateBatteryProtection(batteryProtection,battery);save();el("bp-validation").innerHTML=issues.length?"<ul>"+issues.map(issue=>"<li class=\\"mb-"+issue.level+"\\">"+esc(issue.message)+"</li>").join("")+"</ul>":"Geen ontbrekende basisvelden gevonden. Datasheetreview en fysieke veiligheidstests blijven verplicht.";el("bp-validation").className=issues.some(issue=>issue.level==="error")?"mb-invalid":"mb-valid";});
+  for(const [id] of protectionFields)el(id).addEventListener("input",readBatteryProtection);
+  for(const [id] of protectionChecks)el(id).addEventListener("change",readBatteryProtection);
+  el("bp-pack-id").addEventListener("change",readBatteryProtection);
   function renderNexSocArchitecture() {
     const reg = nexSocArchitecture.registerFile;
     el("nex-soc-summary").innerHTML = [
@@ -491,6 +542,7 @@ export function render(container) {
     el("nex-soc-status").className = issues.length ? "mb-invalid" : "mb-valid";
   });
   syncBatteryFields();
+  syncBatteryProtection();
   renderNexSocArchitecture();
   syncMainboardFields(); refreshBusTools(); refreshPinManager(); drawCatalog(); draw(); save();
 }

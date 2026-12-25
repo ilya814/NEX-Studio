@@ -21,6 +21,17 @@ The target display diagonal is **6.6 inches**, matching the full-rectangle scree
 
 The Galaxy A35 is a size/specification reference only. NEX Phone will have its own enclosure, board, electronics and software.
 
+## Approved industrial-design direction: rear camera layout
+The chosen direction is a **large, integrated camera island** on the rear of the phone rather than three separate camera rings placed independently on the back.
+
+Design intent:
+- Give the rear a distinctive, coherent NEX identity.
+- Keep the camera openings and flash visually grouped in one defined area.
+- Leave the exact number of cameras, sensor sizes, lens arrangement, island dimensions, materials and protrusion open until camera requirements and real module dimensions are known.
+- The camera island must not be finalized before mechanical, optical, thermal and PCB placement reviews.
+
+This is an industrial-design direction, not a selected camera module or a validated mechanical design.
+
 ## Top-level hardware blocks
 1. **NEX-SoC** — the original 64-bit application processor being designed in this project.
 2. **Memory subsystem** — RAM interface and storage controller; exact memory technology and capacities remain to be selected.
@@ -28,12 +39,12 @@ The Galaxy A35 is a size/specification reference only. NEX Phone will have its o
 4. **Display subsystem** — 6.6-inch target panel, display interface, touch controller and display power.
 5. **Cellular subsystem** — cellular radio, RF front end, antennas, SIM/eSIM interface and baseband functions. This is a separate design track and must meet applicable cellular standards and certification requirements.
 6. **Wireless connectivity** — Wi-Fi, Bluetooth, GNSS and their RF/antenna paths.
-7. **Camera subsystem** — camera sensors, image data interfaces and camera power.
+7. **Camera subsystem** — camera sensors, image data interfaces and camera power, arranged mechanically around the selected camera-island direction.
 8. **Audio subsystem** — microphones, speakers, audio conversion and routing.
 9. **Sensors** — motion, orientation, proximity, ambient light and other selected sensors.
 10. **USB and expansion** — charging/data port, debugging interface and internal expansion connections.
 11. **Mainboard and interconnect** — PCB, power rails, clocks, reset, buses, connectors and signal integrity.
-12. **Mechanical design** — enclosure, buttons, speaker openings, camera openings, thermal path and antenna clearances.
+12. **Mechanical design** — enclosure, buttons, speaker openings, camera island, thermal path and antenna clearances.
 
 ## Initial engineering constraints
 - The NEX-SoC is not yet a completed or validated silicon chip. Phone integration depends on a working and verified processor implementation.

@@ -19,6 +19,40 @@ export const NEX_SOC_BASELINE = Object.freeze({
   executionModel: "in-order",
   memoryModel: "load-store",
   privilegeLevels: ["User", "Supervisor", "Machine"],
+
+  instructionEncoding: {
+    wordBits: 32,
+    formats: [
+      { id: "R", name: "Register-formaat", fields: "opcode[31:26] · rd[25:21] · rs1[20:16] · rs2[15:11] · funct[10:0]", use: "Register-naar-register berekeningen" },
+      { id: "I", name: "Immediate-formaat", fields: "opcode[31:26] · rd[25:21] · rs1[20:16] · immediate[15:0]", use: "Constanten, offsets en loads/stores" },
+      { id: "J", name: "Jump-formaat", fields: "opcode[31:26] · target[25:0]", use: "Directe sprongen" }
+    ],
+    opcodeBits: 6,
+    registerIndexBits: 5,
+    immediateBits: 16,
+    jumpTargetBits: 26,
+    opcodes: [
+      { code: "000001", mnemonic: "ADD", format: "R", description: "Optellen" },
+      { code: "000010", mnemonic: "SUB", format: "R", description: "Aftrekken" },
+      { code: "000011", mnemonic: "MUL", format: "R", description: "Vermenigvuldigen" },
+      { code: "000100", mnemonic: "DIV", format: "R", description: "Delen" },
+      { code: "000101", mnemonic: "AND", format: "R", description: "Bitsgewijze EN" },
+      { code: "000110", mnemonic: "OR", format: "R", description: "Bitsgewijze OF" },
+      { code: "000111", mnemonic: "XOR", format: "R", description: "Bitsgewijze exclusieve OF" },
+      { code: "001000", mnemonic: "LOAD", format: "I", description: "64-bit waarde uit geheugen laden" },
+      { code: "001001", mnemonic: "STORE", format: "I", description: "64-bit waarde naar geheugen schrijven" },
+      { code: "001010", mnemonic: "ADDI", format: "I", description: "Register plus signed immediate" },
+      { code: "001011", mnemonic: "BEQ", format: "I", description: "Vertak als registers gelijk zijn" },
+      { code: "001100", mnemonic: "BNE", format: "I", description: "Vertak als registers ongelijk zijn" },
+      { code: "001101", mnemonic: "JUMP", format: "J", description: "Directe sprong" },
+      { code: "001110", mnemonic: "CALL", format: "J", description: "Functieaanroep" },
+      { code: "001111", mnemonic: "RET", format: "R", description: "Terugkeren uit functie" },
+      { code: "010000", mnemonic: "MOVE", format: "R", description: "Register kopiëren" },
+      { code: "010001", mnemonic: "SHL", format: "R", description: "Links schuiven" },
+      { code: "010010", mnemonic: "SHR", format: "R", description: "Rechts logisch schuiven" },
+      { code: "111111", mnemonic: "SYSTEM", format: "R", description: "Gereserveerd voor systeeminstructies" }
+    ]
+  },
   instructionGroups: [
     { id: "arithmetic", name: "Rekenen", examples: "ADD, SUB, MUL, DIV" },
     { id: "logic", name: "Logica", examples: "AND, OR, XOR, NOT" },
@@ -40,6 +74,7 @@ export function createNexSocArchitecture(overrides = {}) {
     ...overrides,
     registerFile: { ...NEX_SOC_BASELINE.registerFile, ...(overrides.registerFile || {}) },
     instructionGroups: (overrides.instructionGroups || NEX_SOC_BASELINE.instructionGroups).map(item => ({ ...item })),
+    instructionEncoding: { ...NEX_SOC_BASELINE.instructionEncoding, ...(overrides.instructionEncoding || {}), formats: (overrides.instructionEncoding?.formats || NEX_SOC_BASELINE.instructionEncoding.formats).map(item => ({ ...item })), opcodes: (overrides.instructionEncoding?.opcodes || NEX_SOC_BASELINE.instructionEncoding.opcodes).map(item => ({ ...item })) },
     notes: [...(overrides.notes || NEX_SOC_BASELINE.notes)]
   };
 }
@@ -54,5 +89,11 @@ export function validateNexSocArchitecture(architecture) {
     issues.push("Definieer minstens 8 algemene registers.");
   }
   if (Number(architecture.registerFile?.registerWidth) !== 64) issues.push("Alle algemene registers moeten 64-bit zijn.");
+  const encoding = architecture.instructionEncoding || {};
+  if (Number(encoding.wordBits) !== 32 || Number(encoding.opcodeBits) !== 6) issues.push("De eerste NEX-ISA gebruikt 32-bit instructies met een 6-bit opcode.");
+  if ((encoding.formats || []).length !== 3) issues.push("De R-, I- en J-instructieformaten moeten aanwezig zijn.");
+  const opcodes = encoding.opcodes || [];
+  if (new Set(opcodes.map(item => item.code)).size !== opcodes.length) issues.push("Er zijn dubbele opcode-codes.");
+  if (opcodes.some(item => !/^[01]{6}$/.test(item.code))) issues.push("Elke opcode moet exact 6 bits bevatten.");
   return issues;
 }

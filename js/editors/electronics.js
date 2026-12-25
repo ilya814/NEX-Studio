@@ -500,13 +500,13 @@ export function render(container) {
     batteryProtection=createBatteryProtection({...batteryProtection,...next});
   }
   el("bp-save").addEventListener("click",()=>{readBatteryProtection();save();el("bp-validation").textContent="Battery protection- en connectorontwerp opgeslagen in dit project.";});
-  el("bp-validate").addEventListener("click",()=>{readBatteryFields();readBatteryProtection();const battery=calculateBatteryDesign(batteryDesign);const issues=validateBatteryProtection(batteryProtection,battery);save();el("bp-validation").innerHTML=issues.length?"<ul>"+issues.map(issue=>"<li class=\\"mb-"+issue.level+"\\">"+esc(issue.message)+"</li>").join("")+"</ul>":"Geen ontbrekende basisvelden gevonden. Datasheetreview en fysieke veiligheidstests blijven verplicht.";el("bp-validation").className=issues.some(issue=>issue.level==="error")?"mb-invalid":"mb-valid";});
+  el("bp-validate").addEventListener("click",()=>{readBatteryFields();readBatteryProtection();const battery=calculateBatteryDesign(batteryDesign);const issues=validateBatteryProtection(batteryProtection,battery);save();el("bp-validation").innerHTML=issues.length?"<ul>"+issues.map(issue=>"<li class=\"mb-"+issue.level+"\">"+esc(issue.message)+"</li>").join("")+"</ul>":"Geen ontbrekende basisvelden gevonden. Datasheetreview en fysieke veiligheidstests blijven verplicht.";el("bp-validation").className=issues.some(issue=>issue.level==="error")?"mb-invalid":"mb-valid";});
   for(const [id] of protectionFields)el(id).addEventListener("input",readBatteryProtection);
   for(const [id] of protectionChecks)el(id).addEventListener("change",readBatteryProtection);
   el("bp-pack-id").addEventListener("change",readBatteryProtection);
   function renderPowerBudget(){
     el("pb-usable").value=phonePowerBudget.usableEnergyPercent;
-    el("pb-loads").innerHTML=phonePowerBudget.loads.map(load=>"<div class=\\"pb-load-row\\"><b>"+esc(load.name)+"</b><label>Gemiddeld (W)<input type=\\"number\\" min=\\"0\\" step=\\"0.01\\" data-pb-id=\\""+load.id+"\\" data-pb-field=\\"averagePowerW\\" value=\\""+load.averagePowerW+"\\"></label><label>Piek (W)<input type=\\"number\\" min=\\"0\\" step=\\"0.01\\" data-pb-id=\\""+load.id+"\\" data-pb-field=\\"peakPowerW\\" value=\\""+load.peakPowerW+"\\"></label></div>").join("");
+    el("pb-loads").innerHTML=phonePowerBudget.loads.map(load=>"<div class=\"pb-load-row\"><b>"+esc(load.name)+"</b><label>Gemiddeld (W)<input type=\"number\" min=\"0\" step=\"0.01\" data-pb-id=\""+load.id+"\" data-pb-field=\"averagePowerW\" value=\""+load.averagePowerW+"\"></label><label>Piek (W)<input type=\"number\" min=\"0\" step=\"0.01\" data-pb-id=\""+load.id+"\" data-pb-field=\"peakPowerW\" value=\""+load.peakPowerW+"\"></label></div>").join("");
     renderPowerBudgetResults();
   }
   function renderPowerBudgetResults(){
@@ -516,13 +516,13 @@ export function render(container) {
   }
   function readPowerBudget(){
     phonePowerBudget.usableEnergyPercent=Number(el("pb-usable").value);
-    phonePowerBudget.loads=phonePowerBudget.loads.map(load=>{const next={...load};for(const field of ["averagePowerW","peakPowerW"]){const input=el("pb-loads").querySelector("[data-pb-id=\\""+load.id+"\\"][data-pb-field=\\""+field+"\\"]");next[field]=input&&input.value!==""?Number(input.value):0;}return next;});
+    phonePowerBudget.loads=phonePowerBudget.loads.map(load=>{const next={...load};for(const field of ["averagePowerW","peakPowerW"]){const input=el("pb-loads").querySelector("[data-pb-id=\""+load.id+"\"][data-pb-field=\""+field+"\"]");next[field]=input&&input.value!==""?Number(input.value):0;}return next;});
     phonePowerBudget=createPowerBudget(phonePowerBudget);
   }
   el("pb-loads").addEventListener("input",()=>{readPowerBudget();renderPowerBudgetResults();});
   el("pb-usable").addEventListener("input",()=>{readPowerBudget();renderPowerBudgetResults();});
   el("pb-save").addEventListener("click",()=>{readPowerBudget();save();el("pb-validation").textContent="Power budget opgeslagen in dit NEX Studio-project.";});
-  el("pb-validate").addEventListener("click",()=>{readPowerBudget();const issues=validatePowerBudget(phonePowerBudget);save();el("pb-validation").innerHTML=issues.length?"<ul>"+issues.map(issue=>"<li class=\\"mb-"+issue.level+"\\">"+esc(issue.message)+"</li>").join("")+"</ul>":"Invoercontrole geslaagd. Meetdata en worst-case systeemvalidatie blijven nodig.";el("pb-validation").className=issues.some(issue=>issue.level==="error")?"mb-invalid":"mb-valid";renderPowerBudget();});
+  el("pb-validate").addEventListener("click",()=>{readPowerBudget();const issues=validatePowerBudget(phonePowerBudget);save();el("pb-validation").innerHTML=issues.length?"<ul>"+issues.map(issue=>"<li class=\"mb-"+issue.level+"\">"+esc(issue.message)+"</li>").join("")+"</ul>":"Invoercontrole geslaagd. Meetdata en worst-case systeemvalidatie blijven nodig.";el("pb-validation").className=issues.some(issue=>issue.level==="error")?"mb-invalid":"mb-valid";renderPowerBudget();});
   function renderNexSocArchitecture() {
     const reg = nexSocArchitecture.registerFile;
     el("nex-soc-summary").innerHTML = [

@@ -21,7 +21,7 @@ The target display diagonal is **6.6 inches**, matching the full-rectangle scree
 
 The Galaxy A35 is a size/specification reference only. NEX Phone will have its own enclosure, board, electronics and software.
 
-## Approved industrial-design direction: rear camera layout
+## Industrial-design direction: rear camera layout
 The chosen direction is a **large, integrated camera island** on the rear of the phone rather than three separate camera rings placed independently on the back.
 
 Design intent:
@@ -31,6 +31,11 @@ Design intent:
 - The camera island must not be finalized before mechanical, optical, thermal and PCB placement reviews.
 
 This is an industrial-design direction, not a selected camera module or a validated mechanical design.
+
+## Industrial-design finish preference
+The preferred visual direction is **black titanium with a subtle, fine shimmer**: a dark, premium-looking surface that catches light with a restrained metallic sparkle rather than looking glittery or glossy. The intended feel is mostly matte/satin, with a delicate reflective grain visible as the phone moves under light.
+
+This is a material/finish direction, not yet a confirmed manufacturing specification. The exact titanium grade, coating or surface treatment, colour process, scratch resistance, fingerprint behavior, antenna isolation and production feasibility must be evaluated before selecting a real finish. The user has said the exact colour choice does not need to be finalized yet.
 
 ## Top-level hardware blocks
 1. **NEX-SoC** — the original 64-bit application processor being designed in this project.

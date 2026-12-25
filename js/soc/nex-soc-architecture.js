@@ -2,7 +2,7 @@ export const NEX_SOC_BASELINE = Object.freeze({
   id: "nex-soc-architecture",
   name: "NEX-SoC",
   architecture: "NEX-64",
-  revision: "0.1-draft",
+  revision: "0.2-draft",
   status: "concept",
   wordSize: 64,
   addressSize: 64,
@@ -92,7 +92,8 @@ export const NEX_SOC_BASELINE = Object.freeze({
     "Dit is een eerste NEX-ontwerpvoorstel, geen bestaande chipimplementatie.",
     "De 64-bit architectuur is onafhankelijk van ARM en x86 ontworpen.",
     "De 32-bit instructiewoordlengte is een voorlopig ontwerpbesluit en kan later worden aangepast.",
-    "Registers, opcode-indeling, ABI, cache en geheugencontroller moeten nog formeel worden uitgewerkt."
+    "Registers, opcode-indeling, ABI, cache, geheugencontroller en timing moeten nog formeel worden uitgewerkt.",
+    "De vijf pipelinefasen en interne units zijn een eerste microarchitectuurvoorstel; prestaties en timing zijn nog niet gesimuleerd."
   ]
 });
 

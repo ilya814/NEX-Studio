@@ -23,6 +23,7 @@ export function render(container) {
         <div class="os-device" id="os-device" style="--os-wallpaper:${escapeHTML(saved.wallpaper)};--os-accent:${escapeHTML(saved.accent)}">
           <div class="os-status"><span>09:41</span><span>● ● ▰</span></div>
           <div class="os-clock"><strong>09:41</strong><span>Maandag 25 december</span></div>
+          <div class="os-boot-label" id="os-preview-boot">${escapeHTML(saved.bootText)}</div>
           <div class="os-home-title" id="os-preview-name">${escapeHTML(saved.deviceName)}</div>
           <div class="os-app-grid" id="os-app-grid">${saved.apps.map((app,i)=>`<div class="os-app"><span>${["⚙","▣","▧","▤","◎","✉","♫","◉"][i%8]}</span><small>${escapeHTML(app)}</small></div>`).join("")}</div>
           <div class="os-dock"><span>☎</span><span>◎</span><span>▣</span><span>⚙</span></div>
@@ -62,6 +63,8 @@ export function render(container) {
     const device = container.querySelector("#os-device");
     device.style.setProperty("--os-wallpaper", data.wallpaper);
     device.style.setProperty("--os-accent", data.accent);
+    device.classList.toggle("os-light", data.theme === "Licht");
+    container.querySelector("#os-preview-boot").textContent = data.bootText;
     container.querySelector("#os-preview-name").textContent = data.deviceName;
     container.querySelector("#os-preview-version").textContent = data.osName + " " + data.version;
     container.querySelector("#os-app-grid").innerHTML = data.apps.map((app,i)=>`<div class="os-app"><span>${["⚙","▣","▧","▤","◎","✉","♫","◉"][i%8]}</span><small>${escapeHTML(app)}</small></div>`).join("");

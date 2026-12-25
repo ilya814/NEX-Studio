@@ -1,0 +1,1 @@
+export const MODULE = { id:"nex-display", name:"NEX Display", group:"Scherm", w:78, h:32, color:"#485b77", description:"Display-aansturing, MIPI-interface en touchcommunicatie.", pins:60, voltage:"1.8–5 V", layer:"Chips" };

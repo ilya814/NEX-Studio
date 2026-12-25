@@ -1,1 +1,0 @@
-export function enableMobileControls(){document.documentElement.classList.add("mobile-controls-enabled");}

@@ -1,1 +1,0 @@
-export const updateProperties=(c,patch)=>({...c,...patch,id:c.id});

@@ -1,1 +1,0 @@
-export function showPanel(el,title,content){el.innerHTML=`<section class="panel"><h2>${title}</h2>${content}</section>`;}

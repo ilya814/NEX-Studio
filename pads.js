@@ -1,1 +1,0 @@
-export const createPad=(x,y)=>({id:crypto.randomUUID(),x,y,width:2,height:2});

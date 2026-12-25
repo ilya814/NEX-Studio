@@ -1,1 +1,0 @@
-export const footprints={resistor:{pads:[{x:0,y:0},{x:20,y:0}]},capacitor:{pads:[{x:0,y:0},{x:15,y:0}]}};

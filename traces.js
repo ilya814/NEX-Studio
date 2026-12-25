@@ -1,1 +1,0 @@
-export const createTrace=(start,end,width=1)=>({id:crypto.randomUUID(),start,end,width});

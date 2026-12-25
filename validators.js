@@ -1,1 +1,0 @@
-export const isPositiveNumber=v=>Number.isFinite(Number(v))&&Number(v)>0; export const isHexColor=v=>/^#[0-9a-f]{6}$/i.test(v);

@@ -1,1 +1,0 @@
-export function validateComponent(c){const errors=[];if(!c.id)errors.push("ID ontbreekt");if(!Number.isFinite(c.x)||!Number.isFinite(c.y))errors.push("Ongeldige positie");return {valid:!errors.length,errors};}

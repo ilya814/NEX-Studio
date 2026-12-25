@@ -1,1 +1,0 @@
-export const placeComponent=(definition,x=0,y=0)=>({...definition,id:crypto.randomUUID(),x,y,rotation:0});

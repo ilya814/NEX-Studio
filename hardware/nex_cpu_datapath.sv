@@ -38,14 +38,15 @@ module nex_cpu_datapath (
     output logic multiply,
     output logic divide
 );
+    import nex_isa_pkg::*;
+
     logic [4:0] field_a, field_b, field_c;
     logic signed [15:0] immediate;
     logic signed [25:0] displacement;
     logic reg_write, use_immediate, move;
-    logic [3:0] alu_operation;\n    logic [3:0] selected_alu_operation;\n    import nex_isa_pkg::*;
+    logic [3:0] alu_operation, selected_alu_operation;
     logic [63:0] register_data_a, register_data_b;
     logic [63:0] alu_input_b;
-    logic [63:0] ignored_effective_address;
 
     nex_decoder decoder (
         .instruction(instruction),
@@ -77,19 +78,26 @@ module nex_cpu_datapath (
     );
 
     always_comb begin
+        // BEQ/BNE compare two GPRs. Their immediate is only the PC displacement.
+        // STORE uses field_a as source data and field_b as its base register.
         operand_a = register_data_a;
-        if (decoded_opcode == NEX_OP_STORE ||
-            decoded_opcode == NEX_OP_BEQ ||
-            decoded_opcode == NEX_OP_BNE)
-            operand_a = (decoded_opcode == NEX_OP_STORE) ?
-                        register_data_b : register_data_a;
-
-        memory_write_data = (decoded_opcode == NEX_OP_STORE) ?
-                            register_data_b : 64'd0;
+        operand_b = register_data_b;
+        memory_write_data = 64'd0;
         alu_input_b = use_immediate ?
                       {{48{immediate[15]}}, immediate} : register_data_b;
-        if (move) alu_input_b = 64'd0;\n        selected_alu_operation = alu_operation;\n        if (decoded_opcode == NEX_OP_BEQ || decoded_opcode == NEX_OP_BNE)\n            selected_alu_operation = 4'd7;
-        operand_b = alu_input_b;
+        selected_alu_operation = alu_operation;
+
+        if (decoded_opcode == NEX_OP_BEQ || decoded_opcode == NEX_OP_BNE) begin
+            alu_input_b = register_data_b;
+            selected_alu_operation = 4'd7; // ALU compare/equality operation
+        end
+
+        if (decoded_opcode == NEX_OP_STORE) begin
+            operand_a = register_data_b;
+            memory_write_data = register_data_b;
+        end
+
+        if (move) alu_input_b = 64'd0;
     end
 
     nex_alu alu (
@@ -114,6 +122,4 @@ module nex_cpu_datapath (
         .branch_displacement_aligned(branch_offset_aligned),
         .data_address_aligned(memory_address_aligned)
     );
-
-    assign ignored_effective_address = 64'd0;
 endmodule

@@ -6,7 +6,7 @@ const defaultProject = () => ({
   id: crypto.randomUUID(),
   name: "Mijn NEX One",
   updatedAt: Date.now(),
-  data: { specs: {}, electronics: [], pcb: { pads: [], traces: [], layers: ["Top copper", "Bottom copper"] }, case: {}, display: {}, assembly: [], accessories: [] }
+  data: { osConfig: { deviceName: 'NEX One', osName: 'NEX OS', version: '1.0.0', wallpaper: '#211b3a', accent: '#a78bfa', theme: 'Donker', layout: '4 kolommen', bootText: 'Welkom bij NEX OS', apps: ['Instellingen', 'Bestanden', 'Camera', 'Galerij', 'Browser', 'Berichten'] }, specs: {}, electronics: [], pcb: { pads: [], traces: [], layers: ["Top copper", "Bottom copper"] }, case: {}, display: {}, assembly: [], accessories: [] }
 });
 
 let project = await loadProject() || defaultProject();

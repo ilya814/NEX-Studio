@@ -85,6 +85,11 @@ export function render(container) {
             <div id="nex-soc-formats" class="nex-soc-formats"></div>
             <h4>Opcode-register</h4>
             <div class="nex-soc-opcode-wrap"><table class="nex-soc-opcode-table"><thead><tr><th>Opcode</th><th>Instructie</th><th>Formaat</th><th>Functie</th></tr></thead><tbody id="nex-soc-opcodes"></tbody></table></div>
+            <h4>Interne processoropbouw — NEX-SoC</h4>
+            <p class="mb-note">Eerste microarchitectuurvoorstel: één instructie tegelijk, met vijf pipelinefasen. Dit beschrijft de interne logica; het is nog geen transistorontwerp of timing-/stroomsimulatie.</p>
+            <div id="nex-soc-microarchitecture" class="nex-soc-instructions"></div>
+            <h4>Datapad en pipeline</h4>
+            <div id="nex-soc-pipeline" class="nex-soc-formats"></div>
             <h4>Instructiegroepen</h4>
             <div id="nex-soc-instructions" class="nex-soc-instructions"></div>
             <p class="mb-note" id="nex-soc-notes"></p>
@@ -402,6 +407,18 @@ export function render(container) {
       ["Statusregister", reg.statusRegister],
       ["Privilegeniveaus", nexSocArchitecture.privilegeLevels.join(" · ")]
     ].map(([label,value]) => "<div><small>"+esc(label)+"</small><b>"+esc(value)+"</b></div>").join("");
+    const micro = nexSocArchitecture.microarchitecture;
+    const blocks = [
+      ["Registerbestand", reg.generalPurpose+" × "+reg.registerWidth+"-bit · "+micro.registerFilePorts.read+" leespoorten · "+micro.registerFilePorts.write+" schrijfpoort"],
+      ["ALU", micro.alu.width+"-bit · "+micro.alu.operations.join(", ")],
+      ["Rekenunits", micro.alu.separateUnits.join(" en ")+" als afzonderlijke units (voorstel)"],
+      ["Instructiedecoder", micro.instructionDecoder.tasks.join(" · ")],
+      ["Control unit", micro.controlUnit.model+" · "+micro.controlUnit.responsibilities.join(" · ")],
+      ["Load/store-unit", micro.loadStoreUnit.addressGeneration+" · "+micro.loadStoreUnit.dataWidth+"-bit · alignmentcontrole"],
+      ["Interrupt- en exception-unit", micro.exceptionUnit.handles.join(" · ")]
+    ];
+    el("nex-soc-microarchitecture").innerHTML = blocks.map(([name,detail]) => "<div><b>"+esc(name)+"</b><small>"+esc(detail)+"</small></div>").join("");
+    el("nex-soc-pipeline").innerHTML = micro.pipeline.map((stage,index) => "<div><b>"+(index+1)+". "+esc(stage)+"</b><small>"+(index===0?"Instructie ophalen":index===1?"Instructie decoderen en registers lezen":index===2?"ALU-bewerking of adresberekening":index===3?"Geheugen lezen of schrijven":"Resultaat terugschrijven")+"</small></div>").join("");
     const encoding = nexSocArchitecture.instructionEncoding;
     el("nex-soc-formats").innerHTML = encoding.formats.map(format =>
       "<div><b>"+esc(format.id)+" · "+esc(format.name)+"</b><small>"+esc(format.fields)+"</small><small>"+esc(format.use)+"</small></div>"

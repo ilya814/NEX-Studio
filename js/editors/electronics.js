@@ -69,7 +69,7 @@ export function render(container) {
         <div id="part-info" class="spec-info"></div>
         <button class="tool-button primary" id="apply">Wijzigingen toepassen</button>
         <button class="tool-button" id="lock-part">Vergrendelen</button>
-        <div class="circuit-check"><h3>Verbindingen</h3><p id="connection-count">0 verbindingen</p><label>Nieuw verbindingstype</label><select id="wire-kind"><option>Signal</option><option>Power</option><option>Data</option><option>Ground</option></select><button class="tool-button" id="check-circuit">Controleer circuit</button><p id="circuit-result" aria-live="polite">Nog niet gecontroleerd</p>
+        <div class="circuit-check"><h3>Verbindingen</h3><p id="connection-count">0 verbindingen</p><label>Nieuw verbindingstype</label><select id="wire-kind"><option>Signal</option><option>Power</option><option>Data</option><option>Ground</option></select><button class="tool-button" id="check-circuit">Controleer circuit</button><p id="circuit-result" aria-live="polite">Nog niet gecontroleerd</p></div>
         <div class="mainboard-engineering">
           <h3>NEX Mainboard configuratie</h3>
           <label>Moederbordnaam</label><input id="mb-name" maxlength="60">
@@ -88,7 +88,7 @@ export function render(container) {
             <div class="mb-pin-form">
               <label>Pinnummer</label><input id="mb-pin-number" type="number" min="1" step="1" value="1">
               <label>Signaalnaam</label><input id="mb-pin-name" maxlength="40" placeholder="bijv. VDD_CORE">
-              <label>Elektrisch type</label><select id="mb-pin-type">${PIN_ELECTRICAL_TYPES.map(type=>"<option value=\\""+type+"\\">"+type+"</option>").join("")}</select>
+              <label>Elektrisch type</label><select id="mb-pin-type">${PIN_ELECTRICAL_TYPES.map(type=>"<option value=\""+type+"\">"+type+"</option>").join("")}</select>
               <label>Spanning (V)</label><input id="mb-pin-voltage" maxlength="20" placeholder="bijv. 1.8">
               <label>Functie / bus</label><input id="mb-pin-signal" maxlength="50" placeholder="bijv. I2C_SCL">
               <button class="tool-button" id="mb-pin-add">Pin toevoegen</button>
@@ -319,18 +319,18 @@ export function render(container) {
   el("mb-export").addEventListener("click",()=>{mainboardConfig=normalizeMainboard(mainboardConfig);exportMainboard(mainboardConfig,items,connections,buses);notify("NEX netlist geëxporteerd als JSON.");});
   function refreshPinManager(){
     const componentSelect=el("mb-pin-component"),old=componentSelect.value||selected;
-    componentSelect.innerHTML=items.map(item=>"<option value=\\""+item.id+"\\">"+esc(item.name)+"</option>").join("");
+    componentSelect.innerHTML=items.map(item=>"<option value=\""+item.id+"\">"+esc(item.name)+"</option>").join("");
     if(items.some(item=>item.id===old))componentSelect.value=old;
     const componentId=componentSelect.value,pins=pinDefinitions[componentId]||[];
-    el("mb-pin-list").innerHTML=pins.length?pins.map(pin=>"<div class=\\"mb-pin-row\\"><span><b>"+pin.number+". "+esc(pin.name)+"</b><small>"+esc(pin.type)+" · "+esc(pin.voltage||"geen spanning")+" · "+esc(pin.signal||"geen signaal")+"</small></span><button type=\\"button\\" data-delete-pin=\\""+pin.id+"\\">×</button></div>").join(""):"<small>Geen pinnen gedefinieerd voor dit component.</small>";
+    el("mb-pin-list").innerHTML=pins.length?pins.map(pin=>"<div class=\"mb-pin-row\"><span><b>"+pin.number+". "+esc(pin.name)+"</b><small>"+esc(pin.type)+" · "+esc(pin.voltage||"geen spanning")+" · "+esc(pin.signal||"geen signaal")+"</small></span><button type=\"button\" data-delete-pin=\""+pin.id+"\">×</button></div>").join(""):"<small>Geen pinnen gedefinieerd voor dit component.</small>";
     refreshNetSelectors();
   }
   function refreshNetSelectors(){
-    for(const id of ["mb-net-from","mb-net-to"]){const select=el(id),old=select.value||el("mb-pin-component").value;select.innerHTML=items.map(item=>"<option value=\\""+item.id+"\\">"+esc(item.name)+"</option>").join("");if(items.some(item=>item.id===old))select.value=old;}
+    for(const id of ["mb-net-from","mb-net-to"]){const select=el(id),old=select.value||el("mb-pin-component").value;select.innerHTML=items.map(item=>"<option value=\""+item.id+"\">"+esc(item.name)+"</option>").join("");if(items.some(item=>item.id===old))select.value=old;}
     for(const [id,componentSelect] of [["mb-net-from-pin","mb-net-from"],["mb-net-to-pin","mb-net-to"]]){
-      const select=el(id),pins=pinDefinitions[el(componentSelect).value]||[];select.innerHTML=pins.map(pin=>"<option value=\\""+pin.id+"\\">"+pin.number+" · "+esc(pin.name)+"</option>").join("");
+      const select=el(id),pins=pinDefinitions[el(componentSelect).value]||[];select.innerHTML=pins.map(pin=>"<option value=\""+pin.id+"\">"+pin.number+" · "+esc(pin.name)+"</option>").join("");
     }
-    el("mb-net-list").innerHTML=schematicNets.length?schematicNets.map(net=>{const a=items.find(item=>item.id===net.fromComponent),b=items.find(item=>item.id===net.toComponent),pa=(pinDefinitions[net.fromComponent]||[]).find(pin=>pin.id===net.fromPin),pb=(pinDefinitions[net.toComponent]||[]).find(pin=>pin.id===net.toPin);return "<div class=\\"mb-pin-row\\"><span><b>"+esc(net.name)+" · "+esc(net.kind)+"</b><small>"+esc(a?.name||"Ontbreekt")+"."+esc(pa?.name||"Pin?")+" ↔ "+esc(b?.name||"Ontbreekt")+"."+esc(pb?.name||"Pin?")+"</small></span><button type=\\"button\\" data-delete-net=\\""+net.id+"\\">×</button></div>";}).join(""):"<small>Nog geen schema-netten.</small>";
+    el("mb-net-list").innerHTML=schematicNets.length?schematicNets.map(net=>{const a=items.find(item=>item.id===net.fromComponent),b=items.find(item=>item.id===net.toComponent),pa=(pinDefinitions[net.fromComponent]||[]).find(pin=>pin.id===net.fromPin),pb=(pinDefinitions[net.toComponent]||[]).find(pin=>pin.id===net.toPin);return "<div class=\"mb-pin-row\"><span><b>"+esc(net.name)+" · "+esc(net.kind)+"</b><small>"+esc(a?.name||"Ontbreekt")+"."+esc(pa?.name||"Pin?")+" ↔ "+esc(b?.name||"Ontbreekt")+"."+esc(pb?.name||"Pin?")+"</small></span><button type=\"button\" data-delete-net=\""+net.id+"\">×</button></div>";}).join(""):"<small>Nog geen schema-netten.</small>";
   }
   el("mb-pin-component").addEventListener("change",refreshPinManager);
   el("mb-pin-add").addEventListener("click",()=>{

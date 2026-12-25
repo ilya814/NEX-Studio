@@ -1,5 +1,6 @@
 const pages = {
   home: () => import("../ui/pages/home.js"),
+  specifications: () => import("../editors/specifications.js"),
   electronics: () => import("../editors/electronics.js"),
   pcb: () => import("../editors/pcb-editor.js"),
   case: () => import("../editors/case-editor.js"),

@@ -53,8 +53,17 @@ This roadmap tracks the work required to move from concept to a validated, manuf
 - [x] Phase 4 architecture completion record and implementation dependencies
 
 ## Phase 5 — Prototype and qualification
+### Planning deliverables
+- [x] Define staged prototype strategy (EVT-A, EVT-B, DVT, PVT)
+- [x] Create datasheet-backed component selection register
+- [x] Define staged board bring-up procedure and stop-work conditions
+- [x] Create system verification and acceptance matrix
+- [x] Create preliminary engineering risk register
+### Physical implementation and qualification — not completed
 - [ ] NEX-SoC verified implementation and silicon/FPGA validation
-- [ ] Mainboard prototype bring-up
+- [ ] Mainboard schematic, PCB layout and fabrication package
+- [ ] Mainboard prototype fabrication and assembly
+- [ ] Mainboard staged power-on and bring-up
 - [ ] Subsystem integration and system test
 - [ ] Battery, charging and thermal safety qualification
 - [ ] RF, EMC, cellular and regional regulatory certification
@@ -66,3 +75,6 @@ The checked items mean a draft design document or initial RTL file exists in the
 
 ## Phase 4 completion boundary
 Phase 4 is complete at the **architecture and interface-definition level**. See [phase-4-deliverables.md](firmware-os/phase-4-deliverables.md). These checkmarks indicate documented design deliverables only. They do not mean a bootable OS, boot ROM, production kernel, hardware drivers or signed updater exist or have passed tests.
+
+## Phase 5 status boundary
+The Phase 5 planning deliverables are documented, but Phase 5 as a whole is **not complete**. See [prototype/README.md](prototype/README.md), [prototype/component-selection-register.md](prototype/component-selection-register.md), [verification/bring-up-plan.md](verification/bring-up-plan.md), [verification/acceptance-matrix.md](verification/acceptance-matrix.md) and [prototype/risk-register.md](prototype/risk-register.md). No components are approved, no PCB has been fabricated, and no physical tests or certifications are claimed.

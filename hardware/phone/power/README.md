@@ -82,3 +82,8 @@ The Electronics editor includes a **NEX Phone — System Power Budget** panel ba
 The tool totals the entered average and peak values, applies an editable usable-energy percentage, and estimates runtime from the battery design's calculated Wh. All load defaults are zero because no component-level power measurements or datasheets have been selected. Therefore runtime remains unavailable until credible average-load values are entered.
 
 The peak total is a simple arithmetic sum, not a claim that every subsystem reaches its maximum simultaneously. The model does not yet include regulator efficiency per rail, radio duty cycles, screen brightness profiles, battery discharge-rate derating, aging, temperature, standby leakage or transient waveforms. Use measured workload profiles and worst-case analysis before freezing battery capacity or thermal design.
+
+
+## USB-C PD / charger candidate screening
+
+See [usb-c-charging-candidate-review.md](usb-c-charging-candidate-review.md). The current candidate pair for investigation is TI TPS25751D (USB-C PD controller) and BQ25798 (1–4 cell charger/power path), with TIDA-050047 as a reference design. This is candidate research only; no circuit or component has been approved or tested.

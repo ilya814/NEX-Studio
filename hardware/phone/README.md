@@ -69,3 +69,7 @@ This is a material/finish direction, not yet a confirmed manufacturing specifica
 
 ## Open requirements
 Battery capacity, RAM and storage capacity, camera configuration, cellular generations/bands, body dimensions, thickness, target cost and operating-system feature set remain open. The display's physical panel model and interface are also not yet selected.
+
+## Next engineering session
+
+**Start here:** [START-HERE.md](START-HERE.md). It contains the approved requirements, repository map, current implementation boundaries, blockers and exact first engineering deliverable for Phase 5A.

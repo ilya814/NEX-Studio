@@ -13,10 +13,10 @@ This roadmap tracks the work required to move from concept to a validated, manuf
 ## Phase 1 — System architecture
 - [x] Initial phone subsystem map
 - [x] Initial system block diagram (interfaces still TBD)
-- [ ] Interface-control document and clock/reset map
-- [ ] Power-domain and rail budget
-- [ ] Security threat model and trust boundaries
-- [ ] Requirements traceability matrix
+- [x] Interface-control document and clock/reset map (drafts; physical values TBD)
+- [x] Power-domain and rail budget (draft; voltages/currents TBD)
+- [x] Security threat model and trust boundaries (draft)
+- [x] Requirements traceability matrix (draft)
 
 ## Phase 2 — NEX-SoC
 - [x] Initial NEX-64 architecture draft

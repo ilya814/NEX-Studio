@@ -1,6 +1,13 @@
-# NEX Phone — Verification and Manufacturing Plan (draft 0.1)
+# NEX Phone — Verification and Manufacturing Plan (draft 0.2)
 
 Status: plan only. No prototype, lab results, certifications or manufacturing approvals are claimed.
+
+## Detailed Phase 5 procedures
+- [Staged prototype programme](../prototype/README.md)
+- [Component selection register](../prototype/component-selection-register.md)
+- [Staged bring-up procedure](bring-up-plan.md)
+- [Verification and acceptance matrix](acceptance-matrix.md)
+- [Preliminary engineering risk register](../prototype/risk-register.md)
 
 ## Verification layers
 ### Architecture

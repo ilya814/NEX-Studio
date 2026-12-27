@@ -28,6 +28,17 @@ The BEQ/BNE datapath now compares the two register-file operands. The signed 16-
 - Forwarding selectors are 00 = register file, 10 = EX/MEM, 01 = MEM/WB.
 - This module only generates control signals. The CPU top-level must provide correct source-register IDs/use flags and implement the forwarding data muxes and pipeline registers.
 
+## Architecture contracts added in ISA draft 0.4
+
+| File | Scope | Status |
+|---|---|---|
+| nex64-abi.md | Register roles, calling convention and stack rules | Draft; compiler compatibility not tested |
+| nex64-privilege-exceptions.md | U/S/M privilege model, trap causes and SYSTEM suboperations | Draft; trap hardware not implemented |
+| nex64-memory-map.md | Proposed physical memory and MMIO windows | Draft; no bus decoder or peripherals implemented |
+| nex64-memory-architecture.md | Cache/MMU/DRAM/interconnect direction | Proposal; no cache, MMU or DRAM controller implemented |
+
+The ISA draft 0.4 defines R-format funct=0 and the initial SYSTEM suboperation encodings. The decoder now recognizes those SYSTEM encodings and exposes the operation field. Recognition is not execution: privilege checks, trap entry/return, WFI and FENCE behavior are not implemented.
+
 ## Known limitations
 
 The decoder currently recognizes MUL and DIV and exposes separate control signals, but multiply/divide execution units are not implemented. The R-format funct field remains provisional/reserved by ISA draft 0.3. SYSTEM remains illegal until its suboperation encoding is specified. The datapath is an integration slice, not a complete pipelined CPU. CALL link-register writeback, RET/branch PC selection, memory response timing, precise exceptions and complete writeback selection remain unfinished.
@@ -43,7 +54,7 @@ The decoder currently recognizes MUL and DIV and exposes separate control signal
 - Load/store alignment exception propagation and exception sequencing.
 - Multiply and divide execution units.
 - Privilege checks, interrupt and trap controller, SYSTEM instructions.
-- Complete ISA encoding contract, ABI and architectural state definitions.
+- Complete ABI/toolchain validation, CSR encodings, privilege enforcement and architectural state implementation.
 - Automated simulation, lint, synthesis and formal verification.
 
 ## Test status

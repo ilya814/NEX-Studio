@@ -35,6 +35,8 @@ module nex_cpu_datapath (
     output logic jump,
     output logic call,
     output logic ret,
+    output logic system_instruction,
+    output logic [10:0] system_operation,
     output logic multiply,
     output logic divide
 );
@@ -61,6 +63,8 @@ module nex_cpu_datapath (
         .jump(jump), .call(call), .ret(ret),
         .use_immediate(use_immediate), .move(move),
         .multiply(multiply), .divide(divide),
+        .system_instruction(system_instruction),
+        .system_operation(system_operation),
         .alu_operation(alu_operation)
     );
 

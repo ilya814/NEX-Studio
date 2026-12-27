@@ -23,9 +23,9 @@ This roadmap tracks the work required to move from concept to a validated, manuf
 - [x] Initial ISA encoding/opcode draft
 - [x] Initial microarchitecture draft
 - [x] First 64-bit ALU RTL draft
-- [ ] Resolve ISA encoding ambiguities and formalize semantics
-- [ ] Define ABI, privilege/exception model and memory map
-- [ ] Define cache, SRAM, MMU, interrupt and timer architecture
+- [x] Resolve initial ISA encoding ambiguities and formalize semantics (draft 0.4; not frozen)
+- [x] Define ABI, privilege/exception model and memory map (drafts; implementation pending)
+- [x] Draft cache, SRAM, MMU, interrupt and timer architecture (implementation and detailed contracts pending)
 - [ ] Define external memory and peripheral interfaces
 - [ ] Build assembler, disassembler, simulator and compiler/toolchain path
 - [ ] Verify RTL with testbenches, assertions and formal methods

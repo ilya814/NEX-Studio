@@ -79,6 +79,8 @@ This roadmap tracks the work required to move from concept to a validated, manuf
 - [ ] Complete CPU pipeline and executable verification
 - [ ] Select and implement SoC interconnect, memory controller and boot controller
 - [ ] Freeze clock/reset, debug/recovery and SoC electrical/package contracts
+- [x] Partition all motherboard electronics into 17 subsystem groups ([electronics-architecture.md](mainboard/electronics-architecture.md))
+- [x] Screen current USB-C PD and multi-cell charger candidates against official TI product data ([usb-c-charging-candidate-review.md](power/usb-c-charging-candidate-review.md))
 - [ ] Select exact EVT-A components from official datasheets
 - [ ] Capture reviewed EVT-A schematic and release PCB constraints
 

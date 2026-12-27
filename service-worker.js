@@ -1,4 +1,4 @@
-const CACHE = "nex-studio-v8";
+const CACHE = "nex-studio-v9";
 const CORE = ["./", "./index.html", "./css/style.css", "./css/os-studio.css", "./js/app.js"];
 
 self.addEventListener("install", event => {

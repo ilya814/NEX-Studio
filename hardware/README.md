@@ -12,7 +12,7 @@ Status: early RTL implementation. No HDL compiler, simulator or synthesis tool w
 | nex_decoder.sv | Initial opcode/control decoder | Partial; SYSTEM and full funct contract pending |
 | nex_address_unit.sv | PC+4, effective address and relative branch target | RTL present; verification pending |
 | nex_cpu_datapath.sv | Decoder, register-file, ALU and address-unit integration slice | RTL present; external writeback and memory interfaces; verification pending |
-| nex_pipeline_control.sv | Load-use interlock, EX forwarding selectors, redirect/exception flush controls | RTL present; not yet connected to pipeline registers or tested |
+| nex_pipeline_control.sv | Load-use interlock, EX forwarding selectors, redirect/exception flush controls | RTL present; integrated at the fetch/IF-ID boundary; verification pending |
 | tb_nex_register_file.sv | Basic register-file testbench | Written; simulation result not yet known |
 
 ## Datapath correction
@@ -43,13 +43,31 @@ The ISA draft 0.4 defines R-format funct=0 and the initial SYSTEM suboperation e
 
 The decoder currently recognizes MUL and DIV and exposes separate control signals, but multiply/divide execution units are not implemented. The R-format funct field remains provisional/reserved by ISA draft 0.3. SYSTEM remains illegal until its suboperation encoding is specified. The datapath is an integration slice, not a complete pipelined CPU. CALL link-register writeback, RET/branch PC selection, memory response timing, precise exceptions and complete writeback selection remain unfinished.
 
+## Pipeline construction added
+
+The following modules now provide the first structural pipeline layer:
+
+| File | Function | Status |
+|---|---|---|
+| nex_fetch_unit.sv | Reset-vector PC, sequential PC, redirect and alignment indication | RTL written; instruction-memory timing not verified |
+| nex_pipe_if_id.sv | IF/ID state with stall and flush | RTL written; verification pending |
+| nex_pipe_id_ex.sv | ID/EX operands, register IDs and control bundle | RTL written; verification pending |
+| nex_pipe_ex_mem.sv | EX/MEM result, store data and memory controls | RTL written; verification pending |
+| nex_pipe_mem_wb.sv | MEM/WB result and writeback controls | RTL written; verification pending |
+| nex_forwarding_unit.sv | EX/MEM and MEM/WB forwarding priority plus data mux | RTL written; verification pending |
+| nex_load_store_unit.sv | Single-outstanding aligned 64-bit memory request adapter | RTL written; bus timing verification pending |
+| nex_cpu_pipeline_top.sv | Fetch + IF/ID + hazard/forwarding-control integration boundary | Partial top-level; later stages not connected |
+
+The top-level currently assumes `instruction_data` is already available for the requested address in the same cycle. It does not implement instruction-memory latency, decode/register-file integration, EX execution, data-memory arbitration, writeback, or trap sequencing. The standalone forwarding unit is available for stage integration; the current top-level uses the selectors from `nex_pipeline_control`.
+
 ## Missing before a complete CPU
 
-- CPU top-level connecting fetch, decode, execute, memory and writeback.
-- Instruction fetch interface and instruction memory.
-- Data memory controller and defined bus protocol.
-- Pipeline registers and forwarding data muxes.
-- Integration of nex_pipeline_control with actual pipeline state.
+- Instruction memory interface with an explicit ready/valid or fixed-latency contract.
+- Full decode/register-file integration and source-use generation.
+- EX-stage ALU, branch decision/redirect and CALL/RET link-register writeback.
+- Actual connection of ID/EX, EX/MEM and MEM/WB pipeline registers to stage datapaths.
+- Data-memory bus protocol, response/error handling and LSU integration.
+- Integration of nex_pipeline_control stall/flush outputs with all pipeline state.
 - Branch/jump PC control and CALL link-register writeback.
 - Load/store alignment exception propagation and exception sequencing.
 - Multiply and divide execution units.
@@ -72,6 +90,14 @@ Compile design files in this order, then select the desired testbench/top-level:
 5. nex_address_unit.sv
 6. nex_cpu_datapath.sv
 7. nex_pipeline_control.sv
-8. tb_nex_register_file.sv as a testbench top (when testing the register file)
+8. nex_fetch_unit.sv
+9. nex_pipe_if_id.sv
+10. nex_pipe_id_ex.sv
+11. nex_pipe_ex_mem.sv
+12. nex_pipe_mem_wb.sv
+13. nex_forwarding_unit.sv
+14. nex_load_store_unit.sv
+15. nex_cpu_pipeline_top.sv
+16. tb_nex_register_file.sv as a testbench top (when testing the register file)
 
 This is a modular engineering foundation, not a finished SoC or phone processor.

@@ -15,7 +15,7 @@ Status: logical address map proposal for a first NEX Phone platform. These are r
 | Boot ROM | 0x00000000_00000000 | 0x00000000_0000FFFF | 64 KiB boot window | Proposed |
 | On-chip SRAM | 0x00000000_00010000 | 0x00000000_0004FFFF | 256 KiB early boot/scratch window | Proposed |
 | Reserved low | 0x00000000_00050000 | 0x00000000_7FFFFFFF | Future platform allocation | Reserved |
-| Main DRAM | 0x00000000_80000000 | 0x00000000_FFFFFFFF | Up to 2 GiB address window | Proposed |
+| Main DRAM | 0x00000000_80000000 | 0x00000000_EFFFFFFF | 1.75 GiB address window | Proposed |
 | Peripheral MMIO | 0x00000000_F0000000 | 0x00000000_FFFFFFFF | 256 MiB peripheral window | Proposed |
 | High address space | 0x00000001_00000000 | 0xFFFFFFFF_FFFFFFFF | Future expansion | Reserved |
 

@@ -1,99 +1,92 @@
-# NEX-64 Instruction Set Architecture — draft 0.3
+# NEX-64 Instruction Set Architecture — draft 0.4
 
-Status: first internally consistent ISA draft. This document resolves field-use ambiguities in draft 0.2. It is not yet a frozen hardware/software contract.
+Status: encoding contract expanded from draft 0.3. This is still a draft, not a frozen silicon/software contract. RTL execution support is incomplete.
 
 ## 1. Architectural state
-
 - 64-bit general-purpose integer registers R0–R31.
-- R0 is hardwired to zero; writes to R0 are discarded.
-- R1–R30 are general-purpose registers.
-- R31 is the link register (LR) used by CALL. Software may use it only when it has saved the return address.
-- SP is an ABI alias for a general-purpose register. The exact register assignment is reserved for the ABI specification and is not yet frozen.
+- R0 is hardwired to zero; writes are discarded.
+- R1–R30 are general-purpose subject to ABI conventions.
+- R31 is the link register (LR); CALL writes PC+4.
+- SP is ABI alias R30. FP is ABI alias R29. GP is ABI-reserved R28.
 - PC is a 64-bit byte address of the current instruction.
-- FLAGS is architectural status state; exact flag bits and write rules remain to be specified.
-- Instructions are 32 bits; instruction addresses must be 4-byte aligned in this draft.
+- Instructions are 32 bits and instruction addresses are 4-byte aligned.
 - Data memory is byte-addressed and little-endian.
+- Privilege levels are User (U), Supervisor (S) and Machine (M), subject to the privilege architecture specification.
 
-## 2. Common instruction fields
-
+## 2. Instruction formats
 All instructions are exactly 32 bits.
 
 ### R format
-`opcode[31:26] | rd[25:21] | rs1[20:16] | rs2[15:11] | funct[10:0]`
+opcode[31:26] | rd[25:21] | rs1[20:16] | rs2[15:11] | funct[10:0]
 
-Used for register-register arithmetic, logic and register control operations.
+For arithmetic, logic, shift and MOVE instructions, funct must be zero in this revision. Opcode selects the operation. Nonzero funct is illegal. RET requires bits [25:11] to be zero and funct zero.
 
 ### I format
-`opcode[31:26] | ra[25:21] | rb[20:16] | immediate[15:0]`
+opcode[31:26] | ra[25:21] | rb[20:16] | immediate[15:0]
 
-The names `ra` and `rb` deliberately describe operand roles rather than assuming a destination:
-- ADDI: ra=destination, rb=source.
-- LOAD: ra=destination, rb=base address register.
-- STORE: ra=source data register, rb=base address register.
-- BEQ/BNE: ra=first compare register, rb=second compare register.
-- The immediate is sign-extended to 64 bits.
-- For LOAD/STORE, effective address = GPR[rb] + sign_extend(immediate). The access width is 64 bits in this draft.
-- For BEQ/BNE, immediate is a signed PC-relative displacement in bytes from PC+4. It must be divisible by 4.
+The immediate is signed and sign-extended to 64 bits.
+- ADDI: ra is destination; rb is source.
+- LOAD: ra is destination; rb is base register.
+- STORE: ra is source data; rb is base register.
+- BEQ/BNE: ra and rb are compared; immediate is signed byte displacement from PC+4.
 
 ### J format
-`opcode[31:26] | displacement[25:0]`
+opcode[31:26] | displacement[25:0]
 
-- displacement is a signed 26-bit byte offset relative to PC+4.
-- The displacement must be divisible by 4.
-- Target = PC + 4 + sign_extend(displacement).
-- Reach is approximately ±128 MiB from PC+4.
-- JUMP changes PC to the target.
-- CALL writes PC+4 to R31 (LR), then branches to the target.
-- RET sets PC to the value in R31.
+Displacement is signed, in bytes, relative to PC+4, and must be divisible by four. Target = PC+4+sign_extend(displacement). JUMP branches; CALL also writes PC+4 to R31.
 
-## 3. Initial opcode allocation
+## 3. Opcode allocation
 
 | Opcode | Mnemonic | Format | Semantics |
 |---|---|---|---|
-| 000001 | ADD | R | rd = rs1 + rs2 |
-| 000010 | SUB | R | rd = rs1 - rs2 |
+| 000001 | ADD | R | rd = rs1 + rs2 modulo 2^64 |
+| 000010 | SUB | R | rd = rs1 - rs2 modulo 2^64 |
 | 000011 | MUL | R | rd = low 64 bits of rs1 × rs2 |
-| 000100 | DIV | R | signed division; divide-by-zero traps |
-| 000101 | AND | R | rd = rs1 & rs2 |
-| 000110 | OR | R | rd = rs1 | rs2 |
-| 000111 | XOR | R | rd = rs1 ^ rs2 |
-| 001000 | LOAD | I | load 64-bit value from effective address into ra |
-| 001001 | STORE | I | store 64-bit value from ra at effective address |
-| 001010 | ADDI | I | ra = rb + sign_extend(imm16) |
+| 000100 | DIV | R | signed division; divide-by-zero and signed overflow behavior must trap |
+| 000101 | AND | R | rd = rs1 AND rs2 |
+| 000110 | OR | R | rd = rs1 OR rs2 |
+| 000111 | XOR | R | rd = rs1 XOR rs2 |
+| 001000 | LOAD | I | load aligned 64-bit value from base+signed offset into ra |
+| 001001 | STORE | I | store 64-bit value in ra at base+signed offset |
+| 001010 | ADDI | I | ra = rb + sign_extend(imm16), modulo 2^64 |
 | 001011 | BEQ | I | branch if GPR[ra] == GPR[rb] |
 | 001100 | BNE | I | branch if GPR[ra] != GPR[rb] |
 | 001101 | JUMP | J | PC-relative unconditional branch |
-| 001110 | CALL | J | save PC+4 in R31 and branch |
-| 001111 | RET | R | PC = R31; all other fields reserved zero |
-| 010000 | MOVE | R | rd = rs1; rs2 and funct reserved zero |
+| 001110 | CALL | J | R31=PC+4, then PC-relative branch |
+| 001111 | RET | R | PC=R31; all other fields zero |
+| 010000 | MOVE | R | rd=rs1; rs2 and funct zero |
 | 010001 | SHL | R | logical left shift by rs2[5:0] |
 | 010010 | SHR | R | logical right shift by rs2[5:0] |
-| 111111 | SYSTEM | R | system instruction suboperations; funct map TBD |
+| 111111 | SYSTEM | R | funct field selects system operation |
 
-## 4. Reserved-field rules
+## 4. SYSTEM suboperations
+SYSTEM uses funct[10:0] as suboperation. For the initial no-operand operations, rd, rs1 and rs2 must all be zero.
 
-An instruction with nonzero reserved fields is illegal. The decoder must not silently reinterpret reserved bits. The exact funct values for R-format operations and SYSTEM suboperations must be assigned in a later revision; until then the opcode table is an architectural mnemonic map, not a complete binary assembler contract.
+| funct | Mnemonic | Meaning |
+|---|---|---|
+| 0x001 | ECALL | Environment-call synchronous trap |
+| 0x002 | EBREAK | Breakpoint synchronous trap |
+| 0x003 | MRET | Return from machine trap; M privilege only |
+| 0x004 | SRET | Return from supervisor trap; S or higher |
+| 0x005 | WFI | Wait for interrupt/event; privilege policy applies |
+| 0x006 | FENCE | Order prior memory/device operations before later operations |
 
-## 5. Memory and exceptions — initial rules
+Unknown SYSTEM suboperations or nonzero reserved operand fields are illegal. Recognition by the decoder does not mean the CPU implements the operation.
 
-- LOAD and STORE access 8 bytes.
-- Effective addresses must be 8-byte aligned for these 64-bit operations; otherwise raise an alignment exception.
-- Invalid opcode, invalid reserved fields, divide by zero, misaligned access and privilege violations are synchronous exceptions.
-- Interrupt priority, exception registers, trap entry, return-from-trap and memory ordering are not yet fully specified.
-- No virtual memory or cache-coherence contract is frozen in this revision.
+## 5. Memory and control semantics
+- LOAD and STORE access 8 bytes and require 8-byte alignment.
+- Effective address = GPR[rb] + sign_extend(imm16), modulo 2^64; address-wrap policy must be checked by the address-fault architecture.
+- BEQ/BNE compare two registers; their immediate is only the PC-relative branch displacement.
+- JUMP/CALL target displacement and BEQ/BNE displacement must be divisible by four. Misaligned targets raise instruction-address-misaligned.
+- Invalid opcode/reserved fields, divide by zero, misaligned accesses and privilege violations are synchronous exceptions.
+- Memory ordering, atomics, cache maintenance and precise trap behavior are not yet fully implemented.
 
-## 6. ABI and toolchain work still required
+## 6. ABI and platform contracts
+- Register roles, stack alignment and calling convention are specified in nex64-abi.md.
+- Privilege/trap state is specified in nex64-privilege-exceptions.md.
+- Proposed physical address regions are specified in nex64-memory-map.md.
+- Memory hierarchy and external memory remain proposals in nex64-memory-architecture.md.
+- The ISA does not yet define byte/halfword/word loads/stores, floating point, vectors, atomics, CSR read/write instructions or a complete assembler syntax.
 
-The following must be designed before compiler and OS integration:
-- Exact SP register alias and calling convention.
-- Argument/return registers, caller/callee-saved registers and stack alignment.
-- Function prologue/epilogue and LR preservation rules.
-- FLAGS bit definitions and condition semantics.
-- SYSTEM funct allocation and privilege checks.
-- Exception cause/status/return-address registers and trap return instruction.
-- Atomic operations, fences and memory-ordering rules.
-- Complete R-format funct encoding and assembler syntax.
-
-## 7. Compatibility warning
-
-This revision clarifies the draft field roles and branch displacement rules. Any earlier experimental encoders or sample binaries may need updating. No silicon compatibility is promised until the ISA is frozen and verified against a reference simulator and RTL decoder.
+## 7. Compatibility and verification
+This revision defines R-format funct=0 and the initial SYSTEM suboperation values. Existing experimental encoders may need updating. Before freezing the ISA, create a reference simulator and exhaustive decoder tests for every opcode, reserved field, branch boundary, immediate sign extension and SYSTEM privilege case. No silicon compatibility or RTL pass is claimed.

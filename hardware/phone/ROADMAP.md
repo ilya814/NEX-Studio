@@ -45,11 +45,12 @@ This roadmap tracks the work required to move from concept to a validated, manuf
 
 ## Phase 4 — Firmware and OS
 - [x] Initial boot/OS architecture plan
-- [ ] Boot ROM/first-stage design
-- [ ] Bootloader and secure boot
-- [ ] Kernel port and drivers
-- [ ] Storage, update and recovery
-- [ ] UI, apps and power management
+- [x] Boot ROM/first-stage and verified boot-chain design (implementation pending)
+- [x] Bootloader, signed-image manifest, trust chain and rollback/recovery policy (implementation pending)
+- [x] Kernel architecture, boot handoff, scheduling, memory isolation and driver model (kernel/driver implementation pending)
+- [x] Storage layout, A/B update protocol, data protection and recovery design (implementation pending)
+- [x] UI surfaces, system services, app permissions and power-management policy (implementation pending)
+- [x] Phase 4 architecture completion record and implementation dependencies
 
 ## Phase 5 — Prototype and qualification
 - [ ] NEX-SoC verified implementation and silicon/FPGA validation
@@ -62,3 +63,6 @@ This roadmap tracks the work required to move from concept to a validated, manuf
 
 ## Important status
 The checked items mean a draft design document or initial RTL file exists in the repository. They do **not** mean the design has passed simulation, physical implementation, lab testing, certification or manufacturing.
+
+## Phase 4 completion boundary
+Phase 4 is complete at the **architecture and interface-definition level**. See [phase-4-deliverables.md](firmware-os/phase-4-deliverables.md). These checkmarks indicate documented design deliverables only. They do not mean a bootable OS, boot ROM, production kernel, hardware drivers or signed updater exist or have passed tests.

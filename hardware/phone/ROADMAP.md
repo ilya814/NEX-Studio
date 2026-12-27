@@ -70,6 +70,18 @@ This roadmap tracks the work required to move from concept to a validated, manuf
 - [ ] Mechanical/environmental reliability qualification
 - [ ] Manufacturing test and production readiness
 
+
+
+### Phase 5A — EVT-A engineering definition (in progress)
+- [x] Define minimum EVT-A compute-board scope and staged exclusions ([evt-a-scope.md](prototype/evt-a-scope.md))
+- [x] Create EVT-A requirement-to-interface matrix ([evt-a-interface-matrix.md](mainboard/evt-a-interface-matrix.md))
+- [x] Audit current NEX-64 integration boundary and draft external interface contract ([nex64-external-interface-contract.md](../nex64-external-interface-contract.md))
+- [ ] Complete CPU pipeline and executable verification
+- [ ] Select and implement SoC interconnect, memory controller and boot controller
+- [ ] Freeze clock/reset, debug/recovery and SoC electrical/package contracts
+- [ ] Select exact EVT-A components from official datasheets
+- [ ] Capture reviewed EVT-A schematic and release PCB constraints
+
 ## Important status
 The checked items mean a draft design document or initial RTL file exists in the repository. They do **not** mean the design has passed simulation, physical implementation, lab testing, certification or manufacturing.
 

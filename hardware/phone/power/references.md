@@ -34,3 +34,16 @@ Background on how series-cell count, input voltage, charge current and power-pat
 ## NEX engineering rule
 
 A reference design can guide architecture but cannot replace exact component datasheets, cell charge/discharge limits, power and thermal calculations, schematic/PCB review, prototype testing and safety validation.
+
+
+## Current-generation USB-C PD controller note
+
+### Texas Instruments TPS25751
+Official product page: https://www.ti.com/product/TPS25751  
+Official datasheet: https://www.ti.com/lit/ds/symlink/tps25751.pdf
+
+TI lists TPS25751 as ACTIVE and documents PD 3.1 support, PPS sink support, and integrated power-path options. The TPS25751D variant is the candidate to review for the 20 V / 5 A bidirectional path.
+
+**Lifecycle correction:** TI marks TPS25750 as **not recommended for new designs**. Keep it only as historical context for the earlier reference design; do not select it for a new NEX Phone design by default.
+
+See [USB-C PD and charger candidate review](usb-c-charging-candidate-review.md) for the current candidate screening. No component is approved.

@@ -24,7 +24,7 @@ module nex_load_store_unit (
         memory_address = pending ? held_address : address;
         memory_write_data = pending ? held_write_data : write_data;
         busy = pending || (request_valid && !alignment_fault && !memory_ready);
-        response_valid = pending && memory_ready;
+        response_valid = memory_ready && (pending || (request_valid && !alignment_fault));
         read_data = memory_read_data;
     end
 

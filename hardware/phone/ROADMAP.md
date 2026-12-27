@@ -78,3 +78,7 @@ Phase 4 is complete at the **architecture and interface-definition level**. See 
 
 ## Phase 5 status boundary
 The Phase 5 planning deliverables are documented, but Phase 5 as a whole is **not complete**. See [prototype/README.md](prototype/README.md), [prototype/component-selection-register.md](prototype/component-selection-register.md), [verification/bring-up-plan.md](verification/bring-up-plan.md), [verification/acceptance-matrix.md](verification/acceptance-matrix.md) and [prototype/risk-register.md](prototype/risk-register.md). No components are approved, no PCB has been fabricated, and no physical tests or certifications are claimed.
+
+
+## Next-session handoff
+Start the next engineering session at [START-HERE.md](START-HERE.md). The next target is the EVT-A mainboard engineering package; this is not yet a physical prototype or completed PCB.

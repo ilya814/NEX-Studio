@@ -41,3 +41,9 @@ Requires finalized Gerbers/ODB++, drill files, stack-up, assembly drawings, BOM,
 
 ## Release gates
 No public claim of a working phone until silicon, board, firmware, radio, safety, thermal and system validation have passed documented acceptance criteria.
+
+## Test execution and release control
+- [Test report template](test-report-template.md)
+- [Design freeze checklist](../prototype/design-freeze-checklist.md)
+
+Every test remains Not run until an actual test report with raw evidence and reviewer sign-off exists. The checklist is a gate, not evidence that a gate has passed.

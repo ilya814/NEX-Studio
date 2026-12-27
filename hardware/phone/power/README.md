@@ -87,3 +87,8 @@ The peak total is a simple arithmetic sum, not a claim that every subsystem reac
 ## USB-C PD / charger candidate screening
 
 See [usb-c-charging-candidate-review.md](usb-c-charging-candidate-review.md). The current candidate pair for investigation is TI TPS25751D (USB-C PD controller) and BQ25798 (1–4 cell charger/power path), with TIDA-050047 as a reference design. This is candidate research only; no circuit or component has been approved or tested.
+
+
+## EVT-A board design
+
+- [EVT-A power-stage design package](EVT-A-power-stage-design.md) — first board-level power-stage work package, including candidate topology, net naming, component evidence gates, calculations, test access and current blockers. This is not a released schematic or build-ready circuit.
